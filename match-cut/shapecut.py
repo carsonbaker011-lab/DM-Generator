@@ -48,6 +48,12 @@ cands = []   # per photo: list of (box, descriptor)
 for i, m in enumerate(man):
     g = cv2.imread(m["file"], cv2.IMREAD_GRAYSCALE)
     if g is None or min(g.shape) < 400: cands.append(None); continue
+    h, w = g.shape
+    if w > 1.6 * h:                                          # stereograph / side-by-side pair: keep one half
+        L, R = g[:, :w // 2], g[:, w // 2: w // 2 * 2]
+        a, b = cv2.resize(L, (64, 64)).astype(np.float32).ravel(), cv2.resize(R, (64, 64)).astype(np.float32).ravel()
+        if np.corrcoef(a, b)[0, 1] > 0.5 or "stereo" in (m.get("collection") or []):
+            g = border_trim(L)
     g = border_trim(g); h, w = g.shape
     if g.std() < 25: cands.append(None); continue          # washed out
     m["_g"] = g
