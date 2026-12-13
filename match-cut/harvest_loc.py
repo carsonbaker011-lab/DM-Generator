@@ -55,6 +55,8 @@ def rights_ok(item_url):
     if len(rcache) % 20 == 0: json.dump(rcache, open(RC, "w"))
     return ok
 
+if len(sys.argv) > 3: MOMENTS = [tuple(x) for x in json.load(open(sys.argv[3]))]
+
 def get(url, tries=4):
     for i in range(tries):
         try:

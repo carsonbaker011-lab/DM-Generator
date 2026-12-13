@@ -19,6 +19,12 @@ pattern, bar = [], 0
 while len(pattern) < len(order):
     pattern += [2] * 24 if bar % 4 == 3 else [3] * 16; bar += 1
 durs = pattern[:len(order)]
+SHORT = float(os.environ.get("SHORT", 0))          # SHORT=<seconds>: no cards, fixed 3-frame cuts, final hold
+if SHORT:
+    total = int(SHORT * FPS); hold = 18
+    per = max(2, (total - hold) // max(1, len(order) - 1))
+    order = order[:(total - hold) // per + 1]
+    durs = [per] * (len(order) - 1) + [total - per * (len(order) - 1)]
 
 yy, xx = np.mgrid[0:PH, 0:W].astype(np.float32)
 vig = np.clip(1 - 0.42 * (((xx - W / 2) / (W / 2)) ** 2 + ((yy - PH / 2) / (PH / 1.15)) ** 2), 0.35, 1)
@@ -57,7 +63,7 @@ def finish(gray, t, flash=0.0):
     return tone(np.clip(a, 0, 255)).astype(np.uint8)
 
 t = 0; cut_times = []
-OPEN = int(FPS * 2.0)                                              # cold open = 1 bar
+OPEN = 0 if SHORT else int(FPS * 2.0)                              # cold open = 1 bar
 for k in range(OPEN):
     al = min(1, k / 8) * min(1, (OPEN - k) / 6)
     emit(finish(text_card([(f"{' '.join(str(order[0]['year']))}   —   {' '.join(str(order[-1]['year']))}", f_title)], al), t)); t += 1
@@ -65,20 +71,21 @@ for n, m in enumerate(order):
     pic = np.asarray(Image.open(os.path.join(FR, f"{m['frame']:03d}.png")).convert("L"), np.float32)
     cut_times.append(t / FPS)
     for k in range(durs[n]):
-        z = 1 + 0.015 * k                                          # micro push inside each shot
+        z = (1 + 0.10 * t / (SHORT * FPS)) if SHORT else 1 + 0.015 * k   # SHORT: one continuous push so circles stay locked
         if z > 1:
             im = Image.fromarray(pic.astype(np.uint8)); cw, ch = W / z, PH / z
             pf = np.asarray(im.resize((W, PH), Image.BILINEAR, box=((W - cw) / 2, (PH - ch) / 2, (W + cw) / 2, (PH + ch) / 2)), np.float32)
         else: pf = pic
         flash = 0.35 if (n % 8 == 0 and k == 0) else 0.0
-        emit(finish(pf, t, flash), year=m["year"]); t += 1
-END_HOLD = int(FPS * 0.5)
+        if SHORT and n == len(order) - 1: pf = pf * min(1, max(0, (durs[n] - k) / 10))
+        emit(finish(pf, t, flash), year=None if SHORT else m["year"]); t += 1
+END_HOLD = 0 if SHORT else int(FPS * 0.5)
 for k in range(END_HOLD): emit(np.zeros((PH, W, 3), np.uint8)); t += 1
-CARD = int(FPS * 3)
+CARD = 0 if SHORT else int(FPS * 3)
 for k in range(CARD):
     al = min(1, k / 10) * min(1, (CARD - k) / 10)
     emit(finish(text_card([("A  CENTURY  IN  A  BREATH", f_title), ("photographs: Library of Congress, Prints & Photographs Division", f_sub)], al), t)); t += 1
 ffmpeg.stdin.close(); ffmpeg.wait()
 dur = t / FPS
-json.dump({"cuts": cut_times, "seq_start": OPEN / FPS, "seq_end": cut_times[-1] + durs[-1] / FPS, "dur": dur}, open(os.path.join(OUT, "_timing.json"), "w"))
+json.dump({"cuts": cut_times, "seq_start": OPEN / FPS, "seq_end": cut_times[-1] if SHORT else cut_times[-1] + durs[-1] / FPS, "dur": dur}, open(os.path.join(OUT, "_timing.json"), "w"))
 print("video", round(dur, 2), "s", len(order), "shots")

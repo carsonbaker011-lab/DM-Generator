@@ -25,11 +25,13 @@ for k, c in enumerate(T["cuts"]):
     i = int(c * sr); j = min(n, i + len(tick)); pan = 0.35 if k % 2 else -0.35
     a[i:j, 0] += 0.22 * (1 - pan) * tick[:j - i]; a[i:j, 1] += 0.22 * (1 + pan) * tick[:j - i]
 # riser: filtered noise over the final 4 s of the sequence
-rs = (t > s1 - 4) & (t < s1)
+RL = min(4, s1 - s0 if s1 > s0 else 4)
+rs = (t > s1 - RL) & (t < s1)
 noise = rng.normal(0, 1, n); noise = np.convolve(noise, np.ones(8) / 8, "same")
-a += (0.25 * np.clip((t - (s1 - 4)) / 4, 0, 1) ** 2 * rs * noise)[:, None]
+a += (0.25 * np.clip((t - (s1 - RL)) / RL, 0, 1) ** 2 * rs * noise)[:, None]
 # open hit + final impact with long tail
-for at, amp, dec in [(0.0, 0.7, 2.2), (s1, 1.0, 1.1), (T["dur"] - 3.0, 0.35, 1.6)]:
+hits = [(0.0, 0.7, 2.2), (s1, 1.0, 1.1)] + ([] if os.environ.get("SHORT") else [(T["dur"] - 3.0, 0.35, 1.6)])
+for at, amp, dec in hits:
     i = int(at * sr); L = min(n - i, int(4 * sr)); x = np.arange(L) / sr
     s = (np.sin(2 * np.pi * (32 + 40 * env(x, 12)) * x) * 0.9 + 0.3 * rng.normal(0, 1, L) * env(x, 9)) * env(x, dec) * amp
     a[i:i + L] += s[:, None]
@@ -37,6 +39,6 @@ a = np.tanh(a * 1.3) * 0.85
 pcm = (a * 32767).astype(np.int16).tobytes()
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(sr), "-ac", "2", "-i", "-",
     "-i", os.path.join(OUT, "_v.mp4"), "-map", "1:v", "-map", "0:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-    "-shortest", "-movflags", "+faststart", os.path.join(OUT, "a_century_in_a_breath.mp4")], input=pcm, check=True)
+    "-shortest", "-movflags", "+faststart", os.path.join(OUT, os.environ.get("NAME", "a_century_in_a_breath") + ".mp4")], input=pcm, check=True)
 os.remove(os.path.join(OUT, "_v.mp4")); os.remove(os.path.join(OUT, "_timing.json"))
 print("done")

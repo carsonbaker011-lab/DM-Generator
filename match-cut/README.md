@@ -20,3 +20,12 @@ Each next shot is chosen *and framed* so its shapes and tones overlay the previo
     python3 render_cine.py frames out && python3 score.py out
 
 Output: `out/a_century_in_a_breath.mp4`. Sources: `CREDITS_LOC.md`.
+
+## v3: "Circles of Progress" (5 s, circle-locked match cut)
+
+26 public-domain photos of circles in human development (spinning wheel → cartwheel → water wheel → sundial → clocks → compass → ship's wheel → moon/telescope → gears/flywheels → Ferris wheel → record → car → engine → radar).
+`circles.py` finds the dominant circle in each photo (Hough + edge-support check) and scales/positions it to the same centre and radius.
+
+    python3 harvest_loc.py circ 50 queries.json; python3 harvest_dc.py circdc 30 queries.json
+    python3 circles.py circall frames 8        # then curate order.json
+    SHORT=5 python3 render_cine.py frames out && SHORT=5 NAME=circles_of_progress python3 score.py out
