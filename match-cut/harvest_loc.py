@@ -41,7 +41,7 @@ MOMENTS = [  # (query, approx year, label)
     ("baseball game crowd", 1924, "Baseball"), ("parade crowd", 1919, "Parade"),
 ]
 
-CHECK = {"cph", "civwar", "stereo", "ppmsca", "pga", "matpc", "ppmsc"}   # mixed rights: check each item
+CHECK = {"cph", "civwar", "stereo", "ppmsca", "pga", "matpc", "ppmsc", "highsm"}   # mixed rights: check each item
 FREE = ("no known restrictions", "no copyright restriction known", "no known copyright", "public domain")
 RC = os.path.join(OUT, "rights_cache.json")
 rcache = json.load(open(RC)) if os.path.exists(RC) else {}
