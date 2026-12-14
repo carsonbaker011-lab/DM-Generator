@@ -29,3 +29,10 @@ Output: `out/a_century_in_a_breath.mp4`. Sources: `CREDITS_LOC.md`.
     python3 harvest_loc.py circ 50 queries.json; python3 harvest_dc.py circdc 30 queries.json
     python3 circles2.py circdc,circloc frames   # then curate against frames/qc guide rings
     SHORT=5 python3 render_cine.py frames out && SHORT=5 NAME=circles_of_progress python3 score.py out
+
+## v4: "Circles of Progress" 8 s (boulder → supercar)
+
+58 shots: boulder → rock → moon → millstone → grindstone → … → 1940s/50s car wheels → radar → NASA → Indy race wheel → modern Corvette race-car wheel, which locks on the ring and then pulls back to reveal the car.
+`circle_pick.py` draws numbered circle proposals for hard photos (rough stone, glossy rims); `assemble.py` builds the curated sequence, rhythm (slow stone-age open → 3-frame body → 2-frame rush → reveal) and the final pull-back.
+
+    python3 assemble.py && SHORT=8 python3 render_cine.py frames out && SHORT=8 NAME=circles_of_progress_8s python3 score.py out

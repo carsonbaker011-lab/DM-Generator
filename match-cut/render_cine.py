@@ -25,6 +25,7 @@ if SHORT:
     per = max(2, (total - hold) // max(1, len(order) - 1))
     order = order[:(total - hold) // per + 1]
     durs = [per] * (len(order) - 1) + [total - per * (len(order) - 1)]
+    if all("dur" in m for m in order): durs = [m["dur"] for m in order]
 
 yy, xx = np.mgrid[0:PH, 0:W].astype(np.float32)
 vig = np.clip(1 - 0.42 * (((xx - W / 2) / (W / 2)) ** 2 + ((yy - PH / 2) / (PH / 1.15)) ** 2), 0.35, 1)
@@ -71,13 +72,14 @@ for n, m in enumerate(order):
     pic = np.asarray(Image.open(os.path.join(FR, f"{m['frame']:03d}.png")).convert("L"), np.float32)
     cut_times.append(t / FPS)
     for k in range(durs[n]):
+        if m.get("seq"): pic = np.asarray(Image.open(m["seq"][min(k, len(m["seq"]) - 1)]).convert("L"), np.float32)
         z = (1 + 0.10 * t / (SHORT * FPS)) if SHORT else 1 + 0.015 * k   # SHORT: one continuous push so circles stay locked
         if z > 1:
             im = Image.fromarray(pic.astype(np.uint8)); cw, ch = W / z, PH / z
             pf = np.asarray(im.resize((W, PH), Image.BILINEAR, box=((W - cw) / 2, (PH - ch) / 2, (W + cw) / 2, (PH + ch) / 2)), np.float32)
         else: pf = pic
         flash = 0.35 if (n % 8 == 0 and k == 0) else 0.0
-        if SHORT and n == len(order) - 1: pf = pf * min(1, max(0, (durs[n] - k) / 10))
+        if SHORT and n == len(order) - 1: pf = pf * min(1, max(0, (durs[n] - k) / 8))
         emit(finish(pf, t, flash), year=None if SHORT else m["year"]); t += 1
 END_HOLD = 0 if SHORT else int(FPS * 0.5)
 for k in range(END_HOLD): emit(np.zeros((PH, W, 3), np.uint8)); t += 1
