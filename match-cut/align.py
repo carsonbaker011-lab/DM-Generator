@@ -3,8 +3,9 @@ positions (the match cut), and write aligned frames in chronological order."""
 import json, os, sys, cv2, numpy as np
 
 RAW, OUT = sys.argv[1], sys.argv[2]
-W, H = 1080, 1350
-EYE_L, EYE_R = (W * 0.40, H * 0.42), (W * 0.60, H * 0.42)   # target eye centres
+W, H = int(os.environ.get("FW", 1080)), int(os.environ.get("FH", 1350))
+IOD = float(os.environ.get("IOD", 0.20)) * W / 2         # half the eye distance on screen
+EYE_L, EYE_R = (W / 2 - IOD, H * float(os.environ.get("EYEY", 0.42))), (W / 2 + IOD, H * float(os.environ.get("EYEY", 0.42)))
 os.makedirs(OUT, exist_ok=True)
 face_c = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
 eye_c = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_eye.xml")
@@ -30,7 +31,7 @@ man = json.load(open(os.path.join(RAW, "manifest.json")))
 keep = []
 for m in man:
     ys = m.get("years") or [m["year"]]
-    if max(ys) - min(ys) > 30: continue           # skip vaguely dated photos
+    if max(ys) - min(ys) > int(os.environ.get("MAXRANGE", 30)): continue           # skip vaguely dated photos
     m["year"] = round((min(ys) + max(ys)) / 2); m["approx"] = max(ys) != min(ys)
     img = cv2.imread(m["file"])
     if img is None: continue
@@ -40,10 +41,10 @@ for m in man:
     src, rel = r
     M, _ = cv2.estimateAffinePartial2D(src.astype(np.float32), np.float32([EYE_L, EYE_R]))
     scale = np.hypot(M[0, 0], M[0, 1])
-    if scale > 4: continue                        # too tiny / would be mush
+    if scale > float(os.environ.get("MAXSCALE", 4)): continue                        # too tiny / would be mush
     out = cv2.warpAffine(gray, M, (W, H), flags=cv2.INTER_CUBIC, borderValue=0)
     mask = cv2.warpAffine(np.full(gray.shape, 255, np.uint8), M, (W, H))
-    if mask.mean() / 255 < 0.85: continue          # face too close to edge of photo
+    if mask.mean() / 255 < float(os.environ.get("COVER", 0.85)): continue          # face too close to edge of photo
     m["score"] = float(rel); keep.append((m, out))
 print("faces found", len(keep), "of", len(man))
 # one per year at most, chronological
