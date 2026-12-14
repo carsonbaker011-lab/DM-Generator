@@ -2,6 +2,7 @@
 ticks on every cut, noise riser, final impact. Muxes onto the video."""
 import json, os, subprocess, sys, numpy as np
 OUT = sys.argv[1]; T = json.load(open(os.path.join(OUT, "_timing.json")))
+CLICKS_ONLY = bool(os.environ.get("CLICKS_ONLY"))
 sr = 48000; n = int(T["dur"] * sr); t = np.arange(n) / sr; a = np.zeros((n, 2))
 rng = np.random.default_rng(5)
 def env(x, k): return np.exp(-x * k)
@@ -35,6 +36,11 @@ for at, amp, dec in hits:
     i = int(at * sr); L = min(n - i, int(4 * sr)); x = np.arange(L) / sr
     s = (np.sin(2 * np.pi * (32 + 40 * env(x, 12)) * x) * 0.9 + 0.3 * rng.normal(0, 1, L) * env(x, 9)) * env(x, dec) * amp
     a[i:i + L] += s[:, None]
+if CLICKS_ONLY:                                   # only the per-cut ticks, nothing else
+    a = np.zeros((n, 2))
+    for k, c in enumerate(T["cuts"]):
+        i = int(c * sr); j = min(n, i + len(tick)); pan = 0.35 if k % 2 else -0.35
+        a[i:j, 0] += 0.5 * (1 - pan) * tick[:j - i]; a[i:j, 1] += 0.5 * (1 + pan) * tick[:j - i]
 a = np.tanh(a * 1.3) * 0.85
 pcm = (a * 32767).astype(np.int16).tobytes()
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(sr), "-ac", "2", "-i", "-",
