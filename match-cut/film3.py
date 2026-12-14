@@ -30,22 +30,45 @@ LINES = [
 POOLS["build+yours"] = POOLS["build"][:6] + POOLS["yours"][:4]
 CAP_PAD = 0.35                      # black + caption held this long after the voice ends
 
-FONT = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 150)
-def caption(words):
-    """Big white centred caption, wrapped; returns a float image (0..255) for the picture area."""
-    im = Image.new("L", (W, PH), 0); d = ImageDraw.Draw(im)
-    lines, cur = [], ""
-    for w in words:
-        test = (cur + " " + w).strip()
-        if d.textlength(test, font=FONT) > W * 0.84 and cur: lines.append(cur); cur = w
-        else: cur = test
-    if cur: lines.append(cur)
-    lh = 172; y = PH / 2 - lh * len(lines) / 2
-    for ln in lines:
-        d.text(((W - d.textlength(ln, font=FONT)) / 2, y), ln, fill=245, font=FONT); y += lh
-    a = np.asarray(im, np.float32)
-    # extra grain inside the letters so they read as film, not as a clean overlay
-    return np.clip(a * (0.86 + 0.14 * rng.random(a.shape, dtype=np.float32)), 0, 255)
+FONT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "gildadisplay.ttf")
+import cv2
+def word_alpha(word):
+    """One big word in a high-contrast display serif, slightly widened, with a grainy sprayed halo
+    (sharp core + soft blur), plus a downward smear on one letter: the look of the reference."""
+    size = 250
+    while True:
+        F = ImageFont.truetype(FONT_PATH, size)
+        im = Image.new("L", (W * 2, PH), 0); d = ImageDraw.Draw(im)
+        tw = d.textlength(word, font=F) * 1.14
+        if tw < W * 0.86 or size < 90: break
+        size -= 10
+    bb = d.textbbox((0, 0), word, font=F); x0 = 40
+    d.text((x0, PH / 2 - (bb[1] + bb[3]) / 2), word, fill=255, font=F)
+    a = np.asarray(im, np.float32)[:, :int(x0 + d.textlength(word, font=F) + 80)] / 255
+    a = cv2.resize(a, (int(a.shape[1] * 1.14), PH), interpolation=cv2.INTER_AREA)   # wider letterforms
+    out = np.zeros((PH, W), np.float32); ox = (W - a.shape[1]) // 2
+    out[:, max(0, ox):max(0, ox) + min(W, a.shape[1])] = a[:, :min(W, a.shape[1])]
+    r = np.random.default_rng(abs(hash(word)) % 2**32)
+    halo = np.maximum(cv2.GaussianBlur(out, (0, 0), 6) * 1.4, cv2.GaussianBlur(out, (0, 0), 18) * 0.95)
+    # smear one letter downward like the dissolving glyph in the reference
+    if len(word) > 3:
+        cols = np.nonzero(out.max(0) > 0.5)[0]
+        if len(cols):
+            c0 = cols[0] + int((cols[-1] - cols[0]) * r.uniform(0.25, 0.65)); band = slice(c0, c0 + size // 2)
+            sm = cv2.blur(out[:, band], (9, 81)); sm = np.roll(sm, 30, 0)
+            halo[:, band] = np.maximum(halo[:, band], sm * 1.1); out[:, band] *= 0.55
+    return np.clip(np.maximum(out, halo), 0, 1), out
+
+def emit_caption_word(alpha_core):
+    """Stochastic stipple: every pixel lights with probability = alpha (fresh grain every frame)."""
+    global t
+    alpha, core = alpha_core
+    u = rng.random((PH, W), dtype=np.float32)
+    lit = (alpha ** 1.3 > u).astype(np.float32)
+    a = 245 * np.maximum(lit, (core > 0.85) * (u > 0.08)) + rng.normal(0, 6, (PH, W)).astype(np.float32)
+    a = np.roll(np.roll(a, rng.integers(-1, 2), 0), rng.integers(-2, 3), 1)
+    g = np.clip(a, 0, 255).astype(np.uint8)
+    canvas[:] = 0; canvas[BAR:BAR + PH] = g[..., None]; ff.stdin.write(canvas.tobytes()); t += 1
 
 ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
     "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "27", "-preset", "medium", "-tune", "grain",
@@ -71,9 +94,10 @@ for n, clip0, words, pool_name, cut_sec, fps_shot in LINES:
     n_frames = int(round((L + CAP_PAD) * FPS)); cache_cap = {}
     for f in range(n_frames):                      # black + caption, words appear as spoken
         now = clip0 + f / FPS
-        shown = tuple(w for w, ws in words if ws - 0.03 <= now) or (words[0][0],)
-        if shown not in cache_cap: cache_cap[shown] = caption(shown)
-        emit_caption(cache_cap[shown])
+        cur = [w for w, ws in words if ws - 0.03 <= now]
+        word = cur[-1] if cur else words[0][0]             # one word on screen at a time
+        if word not in cache_cap: cache_cap[word] = word_alpha(word)
+        emit_caption_word(cache_cap[word])
     pool = POOLS[pool_name]; F = int(round(cut_sec * FPS))
     if fps_shot is None:
         k = max(1, F // 2); idx = np.linspace(0, len(pool) - 1, k).round().astype(int)
