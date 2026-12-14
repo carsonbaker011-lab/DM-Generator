@@ -36,3 +36,10 @@ Output: `out/a_century_in_a_breath.mp4`. Sources: `CREDITS_LOC.md`.
 `circle_pick.py` draws numbered circle proposals for hard photos (rough stone, glossy rims); `assemble.py` builds the curated sequence, rhythm (slow stone-age open → 3-frame body → 2-frame rush → reveal) and the final pull-back.
 
     python3 assemble.py && SHORT=8 python3 render_cine.py frames out && SHORT=8 NAME=circles_of_progress_8s python3 score.py out
+
+## v5: "TIME" — full cinematic film (35 s)
+
+`film.py` edits the whole piece: "Time." → clocks match cut → "Development." → Circles of Progress (boulder → race-car reveal) → boulder / "…to this" wheel → slow clocks → pocket watch "About four thousand weeks." → "The wheel took ten thousand years." → "What are you going to build… with yours?"
+Voice: ElevenLabs (eleven_v4, voice "Alan Ace – Deep Cinematic Narrator"), one take split into lines (`out/TIME_voiceover.mp3`). Sound is voice + one click per cut only. Script: `SCRIPT_time.md`.
+
+    python3 film.py clocks_dir circles_dir vo_dir out/TIME.mp4
