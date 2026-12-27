@@ -10,7 +10,7 @@ def lin(h): c=np.array([int(h[i:i+2],16)/255 for i in(4,2,0)]); return (np.where
 COL={'L':lin('a8f52a'),'R':lin('2fe0ff'),'P':lin('ff35a8')}; S_=lambda n:read(f'{R}/{n}.exr')
 PAD_Y=1002; LT=404; CX={'L':300,'R':782}
 base=S_('plate_base')[...,:3]; hit={k:S_('plate_hit'+k)[...,:3] for k in'LR'}; tw=[S_(f'plate_s{i}')[...,:3] for i in range(4)]
-base*=np.array((.98,1,1.04),'f')
+base*=np.array((1,1,1),'f')
 pads={s:S_('pad_'+s) for s in('off','on','pinkoff','pink')}
 note={(k,q):S_(f'note_{k}_{q}') for k in'LR' for q in('tap','hold','ptap','phold')}; trail={k:S_('trail_'+k) for k in'LRP'}
 caps=[S_(f'cap_{i}') for i in range(5)]; cds=[S_(f'cd_{i}') for i in range(5)]; dots=[S_(f'dot_{i}') for i in(0,1)]; spark={k:S_('spark_'+k) for k in'LRP'}
@@ -98,7 +98,7 @@ def frame(t):
         c,l,q=E[k]; x0=0 if k=='L' else 440; a=min(1,l); s=pads['off'][:,x0:x0+440]
         if a>.01: s=s*(1-a)+pads['pink' if q=='P' else 'on'][:,x0:x0+440]*a
         over(f,s,100+x0,980+3*min(1,E[k][0]))
-        if l>.01: glow(f,CX[k],1050,260,COL[q],.42*l)
+        if l>.01: glow(f,CX[k],1050,260,COL[q],.2*l)
     # shards bursting from the pad
     for n in NOTES:
         dt=t-n['t']
@@ -118,7 +118,7 @@ def frame(t):
         c,l,q=E[k]; u=min(NF-1,max(0,c*(NF-1))); i=int(round(u)); dy=7*c+1.6*math.sin(math.pi*beat+(k=='R')); X0=FX[k]
         sh=fsh[k,i]; x0=X0-60+10; a,bb=max(0,x0),min(W,x0+sh.shape[1]); f[1078:1920,a:bb]*=sh[:842,a-x0:bb-x0]
         s=foot[k,i]
-        if l>.01: s=s.copy(); s[...,:3]+=fhit[k,i][...,:3]*COL[q]*(l*1.6)
+        if l>.01: s=s.copy(); s[...,:3]+=fhit[k,i][...,:3]*COL[q]*(l*.95)
         over(f,np.pad(s,((0,10),(0,0),(0,0)),mode='edge'),X0,1120+max(0,dy))
     # star arcs over the toes
     for n in NOTES:
@@ -130,7 +130,7 @@ def frame(t):
                 over(f,spark[pk],x-40,y-40,fade,None,sc)
             glow(f,cx,1190,260,COL[pk],.16*fade)
     snow(f,1,t,.92)
-    ci,ct=caption(t); over(f,caps[ci],140,1670,1,None,1+(.07*math.exp(-(t-ct)/.07) if ct>=0 else 0))
+    ci,ct=caption(t); over(f,caps[ci],140,1697,1,None,1+(.07*math.exp(-(t-ct)/.07) if ct>=0 else 0))
     for i,(s,a) in enumerate(ch['countdown'][:-1]):
         e=ch['countdown'][i+1][1]
         if a<=t<e:

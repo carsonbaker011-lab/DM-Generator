@@ -280,7 +280,7 @@ def job_notes():
         prism('tc',octo(X(490),Z(706),X(590),Z(698),.02),-.27,-.05,wh,C,.01); render('trail_'+nm,[C],(470,680,610,1200),spp=48)
 def job_hud():
     ink=mat('ink',lin('0c0524'),.3,coat=.4); cream=mat('cream',CREAM,.35,emit=.45); gold=mat('goldt',GOLD,.3,emit=.8)
-    for i,(s,m) in enumerate((('CURL YOUR TOES',cream),('PINK / BOTH FEET',cream),('HOLD',gold),('GET READY',cream),('PERFECT RUN!',cream))):
+    for i,(s,m) in enumerate((('CURL YOUR TOES',cream),('PINK / BOTH FEET',cream),('HOLD',gold),('GET READY',cream),('PERFECT RUN?',cream))):
         C=f'cap{i}'; prism('b',octo(X(162),Z(1786),X(920),Z(1690),.18),-.35,0,ink,C,.06); text(s,541,1738,6.6,m,C,y=-.33,depth=11); render(f'cap_{i}',[C],(140,1670,942,1806),spp=48)
     for i,s in enumerate(('READY?','3','2','1','GO!')):
         C=f'cd{i}'; w=268 if len(s)>3 else 138; prism('b',octo(X(541-w),Z(708),X(541+w),Z(528),.28),-1.0,-.6,ink,C,.07)
@@ -288,6 +288,8 @@ def job_hud():
         text(s,541,618,13,gold,C,y=-.98,depth=20); render(f'cd_{i}',[C],(252,508,830,730),spp=48)
     for s in(0,1):
         C=f'dot{s}'; prism('d',octo(X(530),Z(521),X(552),Z(499),.03),-.2,0,mat(f'dot{s}',GOLD if s else lin('5a4a92'),.3,emit=1.4 if s else .1),C,.03); render(f'dot_{s}',[C],(521,490,561,530),spp=48)
+def job_endcap():
+    ink=mat('ink',lin('0c0524'),.3,coat=.4); prism('b',octo(X(162),Z(1786),X(920),Z(1690),.18),-.35,0,ink,'cap4',.06); text('PERFECT RUN?',541,1738,6.6,mat('cream',CREAM,.35,emit=.45),'cap4',y=-.33,depth=11); render('cap_4',['cap4'],(140,1670,942,1806),spp=48)
 def job_stars():
     for nm,c in(('L',LIME),('R',CYAN),('P',PINK)):
         m=mat('sp'+nm,c,.2,emit=1.5,coat=.5); o=plus(541,960,60,m,'sp'+nm,0,.2,.05); render('spark_'+nm,['sp'+nm],(501,920,581,1000),spp=48)
