@@ -42,3 +42,14 @@ Tell the story through one physical object (chairs for left and right). It opens
 7. **Render:** `bash kit/make.sh PROJECT name [music.mp3]`. Needs the ios-glass-ad skill for its sound library, plus Playwright and ffmpeg.
 8. Send a phone copy of about 20 MB or less (`-crf 25 -maxrate 4500k`): a 44 MB file gave the owner download trouble.
 9. Look at frames from the final file before sending it.
+
+## The fast way (kit/lib.js)
+
+The ten epics in `examples/` (caesar, joan, vikings and so on) are written with `kit/lib.js`, which sits on top of `engine.js`. Start a new reel from one of them.
+
+- `S('spoken phrase', cut, background, (r,s)=>draw)` starts a scene when that phrase is said. Cuts and their sounds are placed for you.
+- `T(s, x, y, [[size, weight, 'words as spoken']])` shows words when they are spoken. `21=twenty-one` shows one thing for another. An unmatched word stops with an error.
+- `pic` and `card` pan across an image towards a focus point. `cutout`, `disc`, `slam` (years), `tag` (captions) and `layer` (canvas) do the rest. `geo`, `drawLand` and `route` draw real maps from a `land.js` coastline file.
+- `node kit/check.js PROJECT OUTDIR [scene numbers]` saves two stills per scene and lists clipped, overlapping or low text. Look at the stills before rendering: faces must stay clear, and text must not cross the edge of a picture band.
+- Keep the phone copy under about 20 MB. Write a `CREDITS.md`, and put photographers' names in the post caption.
+- Hook pattern: open a question in the first three seconds, answer a small one every few scenes, hold the main answer until the last third, and end on a line that runs into the first.
