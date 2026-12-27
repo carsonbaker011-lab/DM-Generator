@@ -1,0 +1,336 @@
+[
+{
+"at": 0.9,
+"file": "Low_Impact_01",
+"db": -16
+},
+{
+"at": 1.84,
+"file": "Whoosh_01",
+"db": -16
+},
+{
+"at": 2.14,
+"file": "tick 1",
+"db": -23
+},
+{
+"at": 2.204,
+"file": "tick 2",
+"db": -23
+},
+{
+"at": 2.248,
+"file": "tick 3",
+"db": -23
+},
+{
+"at": 2.309,
+"file": "tick 0",
+"db": -23
+},
+{
+"at": 2.353,
+"file": "tick 2",
+"db": -23
+},
+{
+"at": 2.389,
+"file": "tick 4",
+"db": -23
+},
+{
+"at": 2.433,
+"file": "tick 2",
+"db": -23
+},
+{
+"at": 2.48,
+"file": "tick 0",
+"db": -23
+},
+{
+"at": 2.52,
+"file": "tick 2",
+"db": -23
+},
+{
+"at": 2.571,
+"file": "tick 4",
+"db": -23
+},
+{
+"at": 2.647,
+"file": "tick 1",
+"db": -23
+},
+{
+"at": 2.711,
+"file": "tick 2",
+"db": -23
+},
+{
+"at": 3.34,
+"file": "Low_Impact_01",
+"db": -14
+},
+{
+"at": 4.14,
+"file": "Low_Impact_01",
+"db": -14
+},
+{
+"at": 4.64,
+"file": "Low_Impact_01",
+"db": -15,
+"pitch": 1.12
+},
+{
+"at": 5.68,
+"file": "swish whoosh",
+"db": -15
+},
+{
+"at": 6.94,
+"file": "Low_Impact_01",
+"db": -15
+},
+{
+"at": 7.56,
+"file": "Whoosh_01",
+"db": -16
+},
+{
+"at": 8.1,
+"file": "Low_Impact_01",
+"db": -16
+},
+{
+"at": 9.15,
+"file": "swish whoosh",
+"db": -19
+},
+{
+"at": 9.3,
+"file": "pop",
+"db": -18,
+"pitch": 0.7
+},
+{
+"at": 10.18,
+"file": "tick 0",
+"db": -24
+},
+{
+"at": 10.24,
+"file": "tick 1",
+"db": -24
+},
+{
+"at": 10.299999999999999,
+"file": "tick 2",
+"db": -24
+},
+{
+"at": 10.36,
+"file": "tick 3",
+"db": -24
+},
+{
+"at": 10.42,
+"file": "tick 4",
+"db": -24
+},
+{
+"at": 10.48,
+"file": "tick 0",
+"db": -24
+},
+{
+"at": 11.5,
+"file": "Transition - Flyby 03",
+"db": -17
+},
+{
+"at": 12.7,
+"file": "Low_Impact_01",
+"db": -12
+},
+{
+"at": 14.36,
+"file": "tick 0",
+"db": -25
+},
+{
+"at": 14.435,
+"file": "tick 1",
+"db": -25
+},
+{
+"at": 14.51,
+"file": "tick 2",
+"db": -25
+},
+{
+"at": 14.585,
+"file": "tick 3",
+"db": -25
+},
+{
+"at": 14.66,
+"file": "tick 4",
+"db": -25
+},
+{
+"at": 14.735,
+"file": "tick 0",
+"db": -25
+},
+{
+"at": 14.81,
+"file": "tick 1",
+"db": -25
+},
+{
+"at": 14.885,
+"file": "tick 2",
+"db": -25
+},
+{
+"at": 14.96,
+"file": "tick 3",
+"db": -25
+},
+{
+"at": 15.035,
+"file": "tick 4",
+"db": -25
+},
+{
+"at": 15.11,
+"file": "tick 0",
+"db": -25
+},
+{
+"at": 15.185,
+"file": "tick 1",
+"db": -25
+},
+{
+"at": 16.94,
+"file": "Low_Impact_01",
+"db": -12
+},
+{
+"at": 18.36,
+"file": "Low_Impact_01",
+"db": -14
+},
+{
+"at": 19.0,
+"file": "Low_Impact_01",
+"db": -15,
+"pitch": 1.12
+},
+{
+"at": 20.02,
+"file": "swish whoosh",
+"db": -15
+},
+{
+"at": 20.6,
+"file": "Low_Impact_01",
+"db": -14
+},
+{
+"at": 21.2,
+"file": "Low_Impact_01",
+"db": -15,
+"pitch": 1.12
+},
+{
+"at": 22.12,
+"file": "Whoosh_01",
+"db": -19
+},
+{
+"at": 23.12,
+"file": "tick 0",
+"db": -25
+},
+{
+"at": 23.195,
+"file": "tick 1",
+"db": -25
+},
+{
+"at": 23.27,
+"file": "tick 2",
+"db": -25
+},
+{
+"at": 23.345,
+"file": "tick 3",
+"db": -25
+},
+{
+"at": 23.42,
+"file": "tick 4",
+"db": -25
+},
+{
+"at": 23.495,
+"file": "tick 0",
+"db": -25
+},
+{
+"at": 23.57,
+"file": "tick 1",
+"db": -25
+},
+{
+"at": 23.645,
+"file": "tick 2",
+"db": -25
+},
+{
+"at": 23.72,
+"file": "tick 3",
+"db": -25
+},
+{
+"at": 23.795,
+"file": "tick 4",
+"db": -25
+},
+{
+"at": 26.36,
+"file": "Boom - Modern Sub",
+"db": -15
+},
+{
+"at": 29.68,
+"file": "Whoosh_01",
+"db": -16
+},
+{
+"at": 31.5,
+"file": "Low_Impact_01",
+"db": -15
+},
+{
+"at": 33.4,
+"file": "swish whoosh",
+"db": -15
+},
+{
+"at": 35.5,
+"file": "Low_Impact_01",
+"db": -15
+},
+{
+"at": 36.45,
+"file": "Boom - Modern Sub",
+"db": -14
+}
+]

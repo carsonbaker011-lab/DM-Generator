@@ -5,7 +5,7 @@ description: Make vertical "moving poster" reels about history, political ideolo
 
 # Poster reel
 
-Finished example: `examples/left-right/` ("Left and right started as chairs", 24.9 s). Copy that folder to start a new one.
+Finished examples: `examples/left-right/` ("Left and right started as chairs", 24.9 s) and `examples/marxism/` ("Twenty-three pages", 37.3 s: a drawn object with flipping pages, dots as people, full-colour type posters). Copy a folder to start a new one, then change the hero object, palette and layouts so no two reels look alike.
 
 ## The style
 - **A new poster every 1.5 to 3 s**, cut to the voiceover. 8 or 9 posters in 12 to 25 s.
@@ -21,7 +21,9 @@ Tell the story through one physical object (chairs for left and right). It opens
 
 ## Rules for politics and history
 - Describe what each side asked or believed in words its own supporters would accept. Same layout, size and screen time for each.
-- Pick an accent that is not the colour of any side shown.
+- Comparing sides: pick an accent that belongs to none of them. One movement on its own: its historical colour is fine.
+- Include both the harm and the influence, with specifics. Never let a graphic overstate a number (the Marxism reel does not use its "third of the world" dots for the death toll).
+- Say "about" where sources disagree.
 - Check every date, place and name, and that people fit the order the script claims. (In the example, Paris became Versailles and Locke became Mill.)
 - Do not invent quotes. Put quotation marks only around sourced words.
 - Do not alter real people's faces. Cut out, convert to black and white, and crop only.
@@ -29,7 +31,7 @@ Tell the story through one physical object (chairs for left and right). It opens
 
 ## Steps
 1. **Script**, then fact-check it.
-2. **Voice.** Ask before spending ElevenLabs credits, or use the user's own recording. ElevenLabs returns word timings; otherwise transcribe with faster-whisper. Save `vo.mp3` and `words.js`.
+2. **Voice.** Use ElevenLabs (the owner of this repo said there is no need to ask) or a supplied recording. ElevenLabs returns word timings; otherwise transcribe with faster-whisper. Save `vo.mp3` and `words.js`.
 3. **Images:** `python3 kit/find_images.py "..."` (Met Museum), or Wikimedia Commons `Special:FilePath/<file>` (go slowly, it rate-limits). Then `python3 kit/cutout.py [--fill] PROJECT/img files...`. Use `--fill` for people.
 4. **Posters:** write `scenes.js` with `scene`, `headline`, `micro`, `rule`, `disc`, `cut` from `kit/engine.js`. In headlines, `word@7` means "appear on word 7".
 5. **Check stills:** `node kit/render.js PROJECT still OUTDIR 0.5 2 3.4 ...`, one or two per poster plus mid-cut. Keep text out of the right 120 px and bottom 350 px where Instagram puts its buttons, small captions excepted.
