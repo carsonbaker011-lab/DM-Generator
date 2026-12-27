@@ -1,0 +1,822 @@
+{
+"note": "times in seconds from reel start; measured from the reference recording",
+"length": 49.8,
+"speed_px_s": 436,
+"beat": 0.8662,
+"beat_phase": 0.5582,
+"countdown": [
+[
+"READY?",
+0
+],
+[
+"3",
+0.4
+],
+[
+"2",
+0.82
+],
+[
+"1",
+1.2
+],
+[
+"GO!",
+1.7
+],
+[
+null,
+2.06
+]
+],
+"progress": [
+0,
+9.98,
+20.02,
+30.05,
+40.13
+],
+"notes": [
+{
+"lane": "L",
+"t": 2.016,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 2.587,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 3.204,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 3.723,
+"kind": "phold",
+"dur": 0.227
+},
+{
+"lane": "R",
+"t": 3.723,
+"kind": "phold",
+"dur": 0.227
+},
+{
+"lane": "R",
+"t": 4.306,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 4.623,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 4.878,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 5.143,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 5.427,
+"kind": "phold",
+"dur": 0.297
+},
+{
+"lane": "R",
+"t": 5.427,
+"kind": "phold",
+"dur": 0.297
+},
+{
+"lane": "L",
+"t": 6.25,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 6.416,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 6.832,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 7.135,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 7.685,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 8.022,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 8.524,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 8.741,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 9.342,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 9.677,
+"kind": "hold",
+"dur": 0.284
+},
+{
+"lane": "R",
+"t": 11.085,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 11.671,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 11.989,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 12.287,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 12.823,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 13.127,
+"kind": "phold",
+"dur": 0.332
+},
+{
+"lane": "R",
+"t": 13.127,
+"kind": "phold",
+"dur": 0.332
+},
+{
+"lane": "L",
+"t": 16.187,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 16.544,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 16.856,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 17.142,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 17.427,
+"kind": "phold",
+"dur": 0.296
+},
+{
+"lane": "R",
+"t": 17.427,
+"kind": "phold",
+"dur": 0.296
+},
+{
+"lane": "L",
+"t": 17.994,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 18.299,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 18.613,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 18.864,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 19.149,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 19.434,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 19.685,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 19.971,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 20.308,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 20.557,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 20.842,
+"kind": "phold",
+"dur": 0.28
+},
+{
+"lane": "R",
+"t": 20.842,
+"kind": "phold",
+"dur": 0.28
+},
+{
+"lane": "R",
+"t": 21.409,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 21.729,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 22.011,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 22.298,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 22.564,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 22.849,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 23.151,
+"kind": "ptap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 23.151,
+"kind": "ptap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 23.419,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 23.721,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 24.021,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 24.322,
+"kind": "phold",
+"dur": 0.315
+},
+{
+"lane": "R",
+"t": 24.322,
+"kind": "phold",
+"dur": 0.315
+},
+{
+"lane": "L",
+"t": 24.874,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 25.193,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 25.443,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 25.712,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 25.994,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 26.298,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 26.55,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 26.848,
+"kind": "phold",
+"dur": 0.351
+},
+{
+"lane": "R",
+"t": 26.848,
+"kind": "phold",
+"dur": 0.351
+},
+{
+"lane": "R",
+"t": 27.705,
+"kind": "hold",
+"dur": 0.448
+},
+{
+"lane": "L",
+"t": 28.558,
+"kind": "hold",
+"dur": 0.413
+},
+{
+"lane": "L",
+"t": 29.376,
+"kind": "phold",
+"dur": 0.415
+},
+{
+"lane": "R",
+"t": 29.376,
+"kind": "phold",
+"dur": 0.415
+},
+{
+"lane": "L",
+"t": 30.081,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 30.302,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 30.449,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 30.649,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 30.893,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 31.163,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 31.411,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 31.713,
+"kind": "ptap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 31.713,
+"kind": "ptap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 32.099,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 32.366,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 32.65,
+"kind": "phold",
+"dur": 0.364
+},
+{
+"lane": "R",
+"t": 32.65,
+"kind": "phold",
+"dur": 0.364
+},
+{
+"lane": "L",
+"t": 33.403,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 33.746,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 34.047,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 34.284,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 34.582,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 34.85,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 35.171,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 35.436,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 35.707,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 36.024,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 36.323,
+"kind": "phold",
+"dur": 0.265
+},
+{
+"lane": "R",
+"t": 36.323,
+"kind": "phold",
+"dur": 0.265
+},
+{
+"lane": "R",
+"t": 36.894,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 37.17,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 37.488,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 37.707,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 38.041,
+"kind": "ptap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 38.041,
+"kind": "ptap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 38.331,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 38.55,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 38.852,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 39.169,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 39.454,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 39.715,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 40.049,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 40.319,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 40.609,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 40.912,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 41.164,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 41.478,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 41.839,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 42.04,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 42.309,
+"kind": "ptap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 42.309,
+"kind": "ptap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 42.61,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 42.895,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 43.179,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "R",
+"t": 43.798,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 44.118,
+"kind": "hold",
+"dur": 0.273
+},
+{
+"lane": "R",
+"t": 44.66,
+"kind": "hold",
+"dur": 0.265
+},
+{
+"lane": "L",
+"t": 45.214,
+"kind": "tap",
+"dur": 0
+},
+{
+"lane": "L",
+"t": 45.614,
+"kind": "phold",
+"dur": 0.901
+},
+{
+"lane": "R",
+"t": 45.614,
+"kind": "phold",
+"dur": 0.901
+},
+{
+"lane": "L",
+"t": 47.207,
+"kind": "phold",
+"dur": 0.312
+},
+{
+"lane": "R",
+"t": 47.207,
+"kind": "phold",
+"dur": 0.312
+}
+]
+}
