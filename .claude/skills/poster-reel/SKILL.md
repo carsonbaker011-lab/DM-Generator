@@ -5,10 +5,11 @@ description: Make vertical "moving poster" reels about history, political ideolo
 
 # Poster reel
 
-Finished examples: `examples/left-right/` ("Left and right started as chairs", 24.9 s) and `examples/marxism/` ("Twenty-three pages", 37.3 s: a drawn object with flipping pages, dots as people, full-colour type posters). Copy a folder to start a new one, then change the hero object, palette and layouts so no two reels look alike.
+Finished examples: `examples/left-right/` ("Left and right started as chairs", 24.9 s) and `examples/marxism/` ("Twenty-three pages", 37.3 s: 17 archive images, flags, a pamphlet with flipping pages). Copy a folder to start a new one, then change the hero object, palette and layouts so no two reels look alike.
 
 ## The style
 - **A new poster every 1.5 to 3 s**, cut to the voiceover. 8 or 9 posters in 12 to 25 s.
+- **Real images first.** The owner wants history reels full of actual archive photos, posters, paintings and flags: aim for a different real image on nearly every beat. Use drawn shapes to support them, not replace them. Original posters, paintings and flags can keep their colours.
 - **Palette:** cream paper, near-black, and ONE accent. Photos are black and white, so the accent does all the work.
 - **Each poster has** one hero cutout, one flat accent shape behind it (disc, square, plinth), one headline, and small print-style details (caption, rule, barcode, corner marks).
 - **Headlines** build word by word. Each word blurs in as it is spoken. Small light lines first, then the key word 2 to 3 times bigger and bolder. The block climbs as lines land. Lowercase, very tight tracking.
@@ -32,7 +33,7 @@ Tell the story through one physical object (chairs for left and right). It opens
 ## Steps
 1. **Script**, then fact-check it.
 2. **Voice.** Use ElevenLabs (the owner of this repo said there is no need to ask) or a supplied recording. ElevenLabs returns word timings; otherwise transcribe with faster-whisper. Save `vo.mp3` and `words.js`.
-3. **Images:** `python3 kit/find_images.py "..."` (Met Museum), or Wikimedia Commons `Special:FilePath/<file>` (go slowly, it rate-limits). Then `python3 kit/cutout.py [--fill] PROJECT/img files...`. Use `--fill` for people.
+3. **Images:** `python3 kit/find_images.py "..."` (Met Museum), or Wikimedia Commons `Special:FilePath/<file>` (go slowly, it rate-limits; if its search is blocked, read the image names from Wikipedia article pages and fetch `thumb.wikimedia.org/.../1280px-NAME`; allowed widths are 500, 960, 1280, 1920). Then `python3 kit/cutout.py [--fill] PROJECT/img files...`. Use `--fill` for people.
 4. **Posters:** write `scenes.js` with `scene`, `headline`, `micro`, `rule`, `disc`, `cut` from `kit/engine.js`. In headlines, `word@7` means "appear on word 7".
 5. **Check stills:** `node kit/render.js PROJECT still OUTDIR 0.5 2 3.4 ...`, one or two per poster plus mid-cut. Keep text out of the right 120 px and bottom 350 px where Instagram puts its buttons, small captions excepted.
 6. **Sound:** `cues.json`: whoosh on whips, low hit on the big word, soft tick for counting, pop for labels, sub boom on the last word. No noise beds or drones.
