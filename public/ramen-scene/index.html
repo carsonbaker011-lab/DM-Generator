@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rainy ramen shop</title>
+<meta name="claude:search" content="An interactive 3D scene of a small Japanese ramen shop at dusk in the rain, built entirely in Three.js code with no models or image files. Cherry trees, falling petals, red paper lanterns, stepping stones and a pond with koi. Drag to look around, pinch to move closer, change how hard it rains and turn on rain sound.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+  :root { color-scheme: dark; --night: #14102a; --paper: #f3e3c4; --lantern: #ff5a3c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); color: var(--paper); font: 500 16px/1.4 "Zen Maru Gothic", system-ui, sans-serif; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+  #view:active { cursor: grabbing; }
+  #load { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center; background: var(--night); transition: opacity 1.4s ease; }
+  #load h1 { margin: 0; font-size: 44px; font-weight: 900; line-height: 1.05; color: var(--lantern); }
+  #load p { margin: 0; max-width: 34ch; min-height: 1.4em; }
+  #track { width: 220px; height: 4px; border-radius: 2px; background: #3a2f5c; overflow: hidden; }
+  #bar { height: 100%; background: var(--lantern); transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+  .ready #load { opacity: 0; pointer-events: none; }
+  #ui { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 16px; padding: 4px 18px 4px 6px; border-radius: 26px; background: rgb(20 14 40 / .72); opacity: 0; transition: opacity .6s; white-space: nowrap; }
+  .ready #ui { opacity: 1; }
+  .ready.idle #ui:not(:focus-within) { opacity: 0; }
+  button { min-height: 44px; min-width: 112px; padding: 0 16px; border: 0; border-radius: 22px; background: #3a2350; color: var(--paper); font: inherit; font-weight: 700; cursor: pointer; }
+  button[aria-pressed=true] { background: #b5301f; }
+  label { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+  input { width: 130px; height: 44px; margin: 0; accent-color: var(--lantern); }
+  :focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="A ramen shop under cherry trees in the rain. Drag or use the arrow keys to look around."></canvas>
+<div id="load" role="status"><h1 lang="ja">らーめん 桜</h1><div id="track"><div id="bar"></div></div><p id="msg">Opening the shop</p></div>
+<div id="ui"><button id="sound" type="button" aria-pressed="false">Sound off</button><label for="rain">Rain <input id="rain" type="range" min="0" max="100" value="90"></label></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
