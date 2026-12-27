@@ -1,0 +1,6 @@
+@font-face{font-family:IT;src:url(InterTight.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family:IT,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#stage{position:absolute;inset:0;overflow:hidden}
+.paper{background:radial-gradient(ellipse 75% 60% at 50% 45%,#f3f1ea 0%,#e6e3da 55%,#c4c0b5 100%)}
+.black{background:#060606}
+#grain{position:absolute;inset:0;opacity:.09;mix-blend-mode:overlay;pointer-events:none;z-index:999}
