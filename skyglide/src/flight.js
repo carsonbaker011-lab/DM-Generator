@@ -14,7 +14,7 @@ export class Flight {
     if (P.y > CEIL - 120) p = Math.min(p, (CEIL - P.y) / 120);
     this.ir = damp(this.ir, r, 5, dt); this.ip = damp(this.ip, p, 5, dt);
     this.bank = damp(this.bank, this.ir * 1.02, 2.6, dt); this.pitch = damp(this.pitch, this.ip * .56 + .012, 2.1, dt);
-    this.speed = damp(this.speed, cl(40 - Math.sin(this.pitch) * 26, 30, 60), .8, dt); this.yaw -= Math.tan(this.bank) * 9.81 * 1.75 / this.speed * dt; this.orient();
+    this.speed = damp(this.speed, cl(40 - Math.sin(this.pitch) * 26, 30, 60), .8, dt); this.yaw -= Math.tan(this.bank) * 9.81 * 1.5 / this.speed * dt; this.orient();
     const f = new THREE.Vector3(0, 0, -1).applyQuaternion(this.q); P.addScaledVector(f, this.speed * dt); P.y += Math.sin(this.t * .9) * .10 * dt;
     const gy = Math.max(this.w.height(P.x, P.z), 0); this.agl = P.y - gy;
     if (this.ghost <= 0 && this.hit()) { this.state = 'crash'; return 'crash'; }
@@ -39,6 +39,7 @@ export class ChaseCam {
     if (this.intro > 0) { this.intro -= dt; const k = ss(1 - this.intro / 5.5, .12, 1), a = (1 - k) * 2.55, R = 13.2 + (1 - k) * 5; const o = f.pos.clone().addScaledVector(dir, -Math.cos(a) * R).addScaledVector(side, Math.sin(a) * R).add(new THREE.Vector3(0, 3.5 - (1 - k) * 2.2, 0)); this.p.copy(o); this.look.lerpVectors(f.pos, aim, k); this.init = true; }
     else if (!this.init) { this.p.copy(want); this.look.copy(aim); this.init = true; }
     else if (f.state === 'fly') { const v = f.speed * dt; this.p.addScaledVector(fwd, v); const e = 1 - Math.exp(-dt * 4.2), e2 = 1 - Math.exp(-dt * 7); this.look.addScaledVector(fwd, v); this.p.lerp(want, e); this.look.lerp(aim, e2); }
+    else { this.look.lerp(f.pos, 1 - Math.exp(-dt * 5)); this.p.y += dt * 2.5; }
     const c = this.cam; if (world) { const g = Math.max(world.height(this.p.x, this.p.z), 0) + 1.4; if (this.p.y < g) this.p.y = g; } c.position.copy(this.p);
     this.up.set(0, 1, 0).applyAxisAngle(flat, f.bank * .34 * (this.intro > 0 ? 0 : 1)); c.up.copy(this.up); c.lookAt(this.look); const fov = 60 + (f.speed - 40) * .28; if (Math.abs(fov - c.fov) > .02) { c.fov = damp(c.fov, fov, 2, dt); c.updateProjectionMatrix(); } c.updateMatrixWorld();
   }

@@ -80,7 +80,7 @@ if which=='forest':
     J['trees']=write_trees((x,z,y-.15,s,t),which); J['treeTypes']=['cherry0','cherry1','cedar0']
     pink=gaussian_filter(cover(x[che],z[che],s[che]),2.0); cov=gaussian_filter(cover(x,z,s),1.1); csh=np.roll(cov,int(5/math.tan(math.radians(EL))/C*.6),0); sh*=1-.72*np.clip(csh,0,1); ao*=1-.45*np.clip(cov,0,1)
     R=np.clip(pink*1.15,0,1); 
-    prop('hall',*HALL,ry=-np.pi/2); prop('pagoda',*PAG,ry=.9); prop('gate',455,-20,ry=-np.pi/2); prop('bridge',285,-66,y=.4,ry=.12); prop('torii',40,25,y=.6,ry=-1.2,s=1.7); prop('torii',418,-27,ry=-np.pi/2,s=1.15); prop('tea',95,-78,y=1.9,ry=2.6); prop('tea',-205,290,y=.9,ry=-2.4)
+    prop('hall',*HALL,ry=-np.pi/2); prop('pagoda',*PAG,ry=.9); prop('gate',455,-20,ry=-np.pi/2); [prop('bridge',x,z,y=.3,ry=-np.radians(a),s=1.2) for x,z,a in((332,422,120),(266,398,150),(-364,-334,120))]; prop('torii',40,25,y=.6,ry=-1.2,s=1.7); prop('torii',418,-27,ry=-np.pi/2,s=1.15); prop('tea',95,-78,y=1.9,ry=2.6); prop('tea',-205,290,y=.9,ry=-2.4)
     for i in range(9): q=P1[150+i*7]; prop('torii',q[0],q[1],ry=-np.pi/2,s=.8) if at(h,*q)>.8 else None
     for q,ry in zip(EV,(0.3,2.,1.2,4.)): prop('pagoda',*q,ry=ry,s=.85)
     for q in L: prop('slantern',*q,ry=rg.uniform(0,3))

@@ -3,6 +3,10 @@ import { COMMON } from './shaders.js';
 const VS = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
 const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false;
 const qs = new THREE.Scene(); qs.add(quad); const qc = new THREE.Camera();
+// See-through effects (smoke, trails, propeller blur, nav lights) are drawn after the water, testing against the scene depth by hand.
+const FX = { fxD: { value: null }, fxP: { value: new THREE.Vector2() } };
+export function fx(mat) { mat.depthTest = false; mat.depthWrite = false; mat.onBeforeCompile = s => { Object.assign(s.uniforms, FX); s.fragmentShader = s.fragmentShader.replace(/void main\(\)\s*\{/, 'uniform highp sampler2D fxD; uniform vec2 fxP; void main(){ if(texture2D(fxD,gl_FragCoord.xy*fxP).r<gl_FragCoord.z) discard;'); }; return mat; }
+export const fxLayer = o => { o.traverse(c => c.layers.set(1)); return o; };
 export function pass(r, mat, target) { quad.material = mat; r.setRenderTarget(target); r.render(qs, qc); }
 const fsm = (fs, uniforms, defines = {}) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms, defines, depthTest: false, depthWrite: false });
 
@@ -105,7 +109,7 @@ export class Post {
     U.VP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); U.invVP.value.copy(U.VP.value).invert(); cam.getWorldPosition(U.cam.value);
     const auto = r.autoClear; r.autoClear = false; r.info.autoReset = false; U.tCol.value = this.scene.texture;
     if (this.q.ao) { this.mAO.uniforms.proj.value = cam.projectionMatrix.elements[5] * .5; pass(r, this.mAO, this.ao); pass(r, this.mMul, this.pre); U.tCol.value = this.pre.texture; }
-    pass(r, this.mComp, this.comp);
+    pass(r, this.mComp, this.comp); FX.fxD.value = this.U.tDepth.value; FX.fxP.value.copy(U.px.value); const ac = r.autoClear, sa = r.shadowMap.autoUpdate, lm = cam.layers.mask; r.autoClear = r.shadowMap.autoUpdate = false; cam.layers.set(1); r.setRenderTarget(this.comp); r.render(scene, cam); cam.layers.mask = lm; r.autoClear = ac; r.shadowMap.autoUpdate = sa;
     let src = this.comp; for (let i = 0; i < this.mips.length; i++) { this.mDown.uniforms.t.value = src.texture; this.mDown.uniforms.px.value.set(1 / src.width, 1 / src.height); this.mDown.uniforms.first.value = i ? 0 : 1; pass(r, this.mDown, this.mips[i]); src = this.mips[i]; }
     for (let i = this.mips.length - 1; i > 0; i--) { this.mUp.uniforms.t.value = this.mips[i].texture; this.mUp.uniforms.px.value.set(1 / this.mips[i].width, 1 / this.mips[i].height); this.mUp.uniforms.k.value = .55; pass(r, this.mUp, this.mips[i - 1]); }
     const s = this.S.sunDir.value.clone().multiplyScalar(5000).add(U.cam.value).applyMatrix4(U.VP.value), f = new THREE.Vector3(); cam.getWorldDirection(f); const face = Math.max(0, f.dot(this.S.sunDir.value));

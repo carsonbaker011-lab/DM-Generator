@@ -3,14 +3,14 @@ import QRCode from 'qrcode';
 import { LOCATIONS } from './locations.js';
 import { buildWorld, tex } from './world.js';
 import { buildPlane } from './plane.js';
-import { Post } from './post.js';
+import { Post, fx, fxLayer } from './post.js';
 import { Flight, ChaseCam } from './flight.js';
 import { Sound } from './audio.js';
 import { Host, newCode } from './net.js';
 const $ = s => document.querySelector(s), body = document.body;
 const PRESET = {
-  low: { msaa: 0, ssr: 8, shadow: 1024, treeNear: 42, treeMid: 160, treeFar: 3000, terrain: 1.5, ao: false, petals: 1400, max: .75 },
-  auto: { msaa: 2, ssr: 14, shadow: 2048, treeNear: 58, treeMid: 220, treeFar: 5200, terrain: 2.0, ao: true, petals: 3200, max: 1 },
+  low: { msaa: 0, ssr: 8, shadow: 1024, treeNear: 30, treeMid: 110, treeFar: 3000, terrain: 1.5, ao: false, petals: 1400, max: .75 },
+  auto: { msaa: 2, ssr: 14, shadow: 2048, treeNear: 50, treeMid: 180, treeFar: 5200, terrain: 2.0, ao: true, petals: 3200, max: 1 },
   high: { msaa: 4, ssr: 22, shadow: 2048, treeNear: 85, treeMid: 330, treeFar: 9000, terrain: 2.4, ao: true, petals: 5200, max: 1.25 }
 };
 let q = 'auto'; try { q = localStorage.getItem('sky-q') || 'auto'; } catch { } if (!PRESET[q]) q = 'auto';
@@ -38,7 +38,7 @@ $('#back').addEventListener('click', menu); $('#full').addEventListener('click',
 addEventListener('keydown', e => { if (e.key === 'Escape' && state === 'fly') menu(); if (/^Arrow|^[wasd]$/i.test(e.key)) { keys.add(e.key.toLowerCase()); if (state === 'fly') { keys.used = true; $('#lost').hidden = true; e.preventDefault(); } } }); addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
 function menu() { state = 'menu'; body.dataset.state = 'menu'; sound.set(0, .3); fadeTo = 0; tell(); }
 async function go(id) {
-  if (busy) return; busy = true; state = 'load'; body.dataset.state = 'load'; $('#loadname').textContent = LOCATIONS[id].name; $('#load').style.setProperty('--still', `url(assets/ui/${id}.jpg)`); const bar = $('#bar'); bar.style.transform = 'scaleX(0)'; $('#err').hidden = true; tell();
+  if (busy) return; busy = true; state = 'load'; body.dataset.state = 'load'; $('#loadname').textContent = LOCATIONS[id].name; $('#load').style.backgroundImage = `url(assets/ui/${id}.jpg)`; const bar = $('#bar'); bar.style.transform = 'scaleX(0)'; $('#err').hidden = true; tell();
   const snd = sound.start().then(() => sound.place(LOCATIONS[id].sound, LOCATIONS[id].soundGain)).catch(() => { });
   try {
     if (!post) post = new Post(renderer, shared, PRESET[q]);
@@ -52,7 +52,7 @@ async function go(id) {
   busy = false;
 }
 function sync(dt) { plane.position.copy(flight.pos); plane.quaternion.copy(flight.q); plane.updateMatrixWorld(true); plane.userData.animate(dt, flight, time); }
-function makeBurst() { const n = 90, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), v = Array.from({ length: n }, () => new THREE.Vector3()); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { a: { value: 0 }, h: { value: 500 }, l: { value: 1 } }, vertexShader: 'uniform float a,h; varying float s; void main(){ s=fract(sin(position.x*12.9)*437.); vec4 q=viewMatrix*vec4(position,1.); gl_Position=projectionMatrix*q; gl_PointSize=clamp(h*(1.2+a*5.)*(.5+s)/-q.z,2.,260.); }', fragmentShader: 'uniform float a,l; varying float s; void main(){ float r=length(gl_PointCoord-.5)*2.; float k=pow(max(1.-r,0.),1.4)*(1.-a); gl_FragColor=vec4(mix(vec3(.75,.68,.6),vec3(1.4,.6,.2),step(.8,s)*(1.-a))*l,k*.5); }' }); const mesh = new THREE.Points(g, m); mesh.frustumCulled = false; mesh.visible = false; let t = 9; return { mesh, fire(o, night) { t = 0; mesh.visible = true; m.uniforms.l.value = night ? .25 : 1; for (let i = 0; i < n; i++) { p.set([o.x, o.y, o.z], i * 3); v[i].set(Math.random() - .5, Math.random() * .9, Math.random() - .5).normalize().multiplyScalar(3 + Math.random() * 13); } }, step(dt) { if (!mesh.visible) return; t += dt; m.uniforms.a.value = Math.min(1, t / 1.6); m.uniforms.h.value = post.h * .87; for (let i = 0; i < n; i++) { p[i * 3] += v[i].x * dt; p[i * 3 + 1] += v[i].y * dt; p[i * 3 + 2] += v[i].z * dt; v[i].multiplyScalar(1 - dt * 1.6); } g.attributes.position.needsUpdate = true; if (t > 1.6) mesh.visible = false; } }; }
+function makeBurst() { const n = 90, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), v = Array.from({ length: n }, () => new THREE.Vector3()); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('sd', new THREE.BufferAttribute(Float32Array.from({ length: n }, Math.random), 1)); const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { a: { value: 0 }, h: { value: 500 }, l: { value: 1 }, w: { value: 0 } }, vertexShader: 'attribute float sd; uniform float a,h,w; varying float s; void main(){ s=sd; vec4 q=viewMatrix*vec4(position,1.); gl_Position=projectionMatrix*q; gl_PointSize=clamp(h*(w>.5?.45+a*2.6:1.2+a*5.)*(.5+s)/-q.z,2.,260.); }', fragmentShader: 'uniform float a,l,w; varying float s; void main(){ float r=length(gl_PointCoord-.5)*2.; float k=pow(max(1.-r,0.),1.4)*(1.-a); gl_FragColor=vec4(mix(mix(vec3(.62,.58,.54),vec3(3.,1.1,.3),step(.72,s)*(1.-a)),vec3(1.25,1.35,1.4),w)*l,k*mix(.55,.75,w)); }' }); const mesh = fxLayer(new THREE.Points(g, fx(m))); mesh.frustumCulled = false; mesh.visible = false; let t = 9, wet = false; return { mesh, fire(o, night, water) { t = 0; m.uniforms.w.value = water ? 1 : 0; wet = water; mesh.visible = true; m.uniforms.l.value = night ? .25 : 1; for (let i = 0; i < n; i++) { p.set([o.x, o.y, o.z], i * 3); v[i].set(Math.random() - .5, water ? .7 + Math.random() : Math.random() * .9, Math.random() - .5).normalize().multiplyScalar(3 + Math.random() * (water ? 19 : 13)); } }, step(dt) { if (!mesh.visible) return; t += dt; m.uniforms.a.value = Math.min(1, t / 1.6); m.uniforms.h.value = post.h * .87; for (let i = 0; i < n; i++) { p[i * 3] += v[i].x * dt; p[i * 3 + 1] += v[i].y * dt; p[i * 3 + 2] += v[i].z * dt; v[i].multiplyScalar(1 - dt * 1.6); if (wet) { v[i].y -= 13 * dt; if (p[i * 3 + 1] < .2) { p[i * 3 + 1] = .2; v[i].y = 0; } } } g.attributes.position.needsUpdate = true; if (t > 1.6) mesh.visible = false; } }; }
 let last = performance.now(), hud = 0;
 function frame(now) {
   requestAnimationFrame(frame); const raw = now - last; last = now; if (state !== 'fly' || !flight || !post || document.hidden) return; adapt(raw); tick(Math.min(raw / 1000, .05));
@@ -60,7 +60,7 @@ function frame(now) {
 function tick(dt) {
   time += dt; shared.uTime.value = time; const k = a => a.some(x => keys.has(x)) ? 1 : 0; let I = input; if (keys.used || keys.size) { I = phone ? { ...input } : { r: 0, p: 0 }; const r = k(['arrowright', 'd']) - k(['arrowleft', 'a']), p = k(['arrowdown', 's']) - k(['arrowup', 'w']); if (r) I.r = r * .85; if (p) I.p = p * .8; }
   if (chase.intro > 1.2) I = { r: 0, p: 0 };
-  if (flight.step(dt, I) === 'crash') { sound.crash(); burst.fire(flight.pos, world.L.night); plane.visible = false; crashT = 1.9; host.send({ t: 'crash' }); }
+  if (flight.step(dt, I) === 'crash') { sound.crash(); burst.fire(flight.pos, world.L.night, world.height(flight.pos.x, flight.pos.z) < 0 && flight.pos.y < 5); plane.visible = false; crashT = 1.9; host.send({ t: 'crash' }); }
   if (crashT > 0) { crashT -= dt; if (crashT < .75) fadeTo = 0; if (crashT <= 0) { flight.respawn(); plane.visible = true; plane.userData.trails.forEach(t => t.reset()); chase.init = false; fadeTo = 1; } }
   fade += Math.sign(fadeTo - fade) * Math.min(Math.abs(fadeTo - fade), dt * 1.6); post.F.fade.value = fade * fade * (3 - 2 * fade);
   sync(dt); chase.update(dt, flight, time, world); const tr = Math.max(0, Math.abs(flight.bank) - .45) * 1.3; plane.userData.trails.forEach(t => t.update(dt, plane, plane.visible ? tr : 0)); burst.step(dt); world.update(dt, cam, flight.pos); post.render(world.scene, cam, world.L.look); sound.update(flight);

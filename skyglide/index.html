@@ -3,15 +3,15 @@
 <link rel="icon" href="assets/ui/icon.svg"><link rel="stylesheet" href="/src/style.css"></head><body data-state="menu">
 <canvas id="view" aria-label="Flight view"></canvas>
 <main id="menu">
-  <button class="place" data-place="forest" style="--img:url(assets/ui/forest.jpg)"><span><b>Cherry Blossom Forest</b><i>Temples, koi and a valley in full bloom</i></span></button>
-  <button class="place" data-place="island" style="--img:url(assets/ui/island.jpg)"><span><b>Remote Island</b><i>A volcano, a reef and nobody around</i></span></button>
-  <button class="place" data-place="city" style="--img:url(assets/ui/city.jpg)"><span><b>Night City</b><i>Neon, traffic and a million lit windows</i></span></button>
+  <button class="place" data-place="forest" style="background-image:url(assets/ui/forest.jpg)"><span><b>Cherry Blossom Forest</b><i>Temples, koi and a valley in full bloom</i></span></button>
+  <button class="place" data-place="island" style="background-image:url(assets/ui/island.jpg)"><span><b>Remote Island</b><i>A volcano, a reef and nobody around</i></span></button>
+  <button class="place" data-place="city" style="background-image:url(assets/ui/city.jpg)"><span><b>Night City</b><i>Neon, traffic and a million lit windows</i></span></button>
   <header><h1>Skyglide</h1><p id="err" role="alert" hidden></p></header>
   <aside id="pair"><div id="qr" role="img" aria-label="QR code that opens the phone controller"></div><div><p id="pstate" aria-live="polite">Scan to use your phone as the controls</p><small>Or open <span id="url"></span> and enter <b id="code"></b></small></div></aside>
   <fieldset><legend>Graphics</legend><label><input type="radio" name="q" value="low"><span>Low</span></label><label><input type="radio" name="q" value="auto"><span>Auto</span></label><label><input type="radio" name="q" value="high"><span>High</span></label></fieldset>
 </main>
 <section id="load" aria-live="polite"><div><h2 id="loadname"></h2><div class="track"><div id="bar"></div></div></div></section>
-<section id="hud"><p id="hint">Tilt left or right to turn, tip back to climb. Arrow keys work too.</p><p id="lost" hidden>Phone not connected. Scan the code in the menu, or fly with the arrow keys.</p><p id="edge" hidden>Edge of the map, turning you back</p>
+<section id="hud"><p id="hint">Steer with your phone like a wheel. Tip its top edge toward you to climb.</p><p id="lost" hidden>Phone not connected. Scan the code in the menu, or fly with the arrow keys.</p><p id="edge" hidden>Edge of the map, turning you back</p>
   <div class="read"><span><b id="spd">0</b> km/h</span><span><b id="alt">0</b> m</span></div><nav><button id="mute">Mute</button><button id="full">Full screen</button><button id="back">Places</button></nav></section>
 <div id="nogl" hidden>This browser can't show 3D graphics. Try Chrome, Edge or Safari with hardware acceleration turned on.</div>
 <script type="module" src="/src/main.js"></script></body></html>

@@ -12,7 +12,7 @@ class Relay { // reconnecting websocket
 }
 export class Host {
   constructor(code, cb) {
-    this.code = code; this.cb = cb; this.last = 0; this.seq = -1; this.sid = null; this.conn = null; this.ok = false;
+    this.code = code; this.cb = cb; this.last = -1e9; this.seq = -1; this.sid = null; this.conn = null; this.ok = false;
     this.relay = new Relay(code, 'host', (k, m) => { if (k === 'msg') this.recv(m, 'ws'); });
     this.peerUp(); this.iv = setInterval(() => { const live = performance.now() - this.last < 2500; if (live !== this.ok) { this.ok = live; cb.link(live); if (!live) this.relay.resume(); } if (this.direct && performance.now() - this.lastP2P > 2000) { this.direct = false; this.relay.resume(); } this.send({ t: 'hb' }); }, 700);
   }
@@ -22,7 +22,7 @@ export class Host {
   send(m) { if (this.conn && this.conn.open) { try { this.conn.send(m); } catch { } } if (!this.direct) this.relay.send(m); }
 }
 export class Pad {
-  constructor(code, cb) { this.code = code; this.cb = cb; this.id = Math.random().toString(36).slice(2, 9); this.n = 0; this.heard = 0; this.ok = false; this.relay = new Relay(code, 'pad', (k, m) => { if (k === 'msg') this.recv(m); }); this.dial(); setInterval(() => { const live = performance.now() - this.heard < 3000; if (live !== this.ok) { this.ok = live; cb.link(live); } if (this.direct && performance.now() - this.heardP > 2500) { this.direct = false; this.relay.resume(); } if (!this.conn || !this.conn.open) { if (performance.now() - (this.dialed || 0) > 6000) this.dial(); } }, 600); }
+  constructor(code, cb) { this.code = code; this.cb = cb; this.id = Math.random().toString(36).slice(2, 9); this.n = 0; this.heard = -1e9; this.ok = false; this.relay = new Relay(code, 'pad', (k, m) => { if (k === 'msg') this.recv(m); }); this.dial(); setInterval(() => { const live = performance.now() - this.heard < 3000; if (live !== this.ok) { this.ok = live; cb.link(live); } if (this.direct && performance.now() - this.heardP > 2500) { this.direct = false; this.relay.resume(); } if (!this.conn || !this.conn.open) { if (performance.now() - (this.dialed || 0) > 6000) this.dial(); } }, 600); }
   dial() { this.dialed = performance.now(); try { if (!this.peer || this.peer.destroyed) { this.peer = new Peer({ debug: 0 }); this.peer.on('error', () => { }); this.peer.on('disconnected', () => setTimeout(() => !this.peer.destroyed && this.peer.reconnect(), 1500)); this.peer.on('open', () => this.dial2()); } else if (this.peer.open) this.dial2(); } catch { } }
   dial2() { if (this.conn) try { this.conn.close(); } catch { } const c = this.conn = this.peer.connect(PFX + this.code, { reliable: false, serialization: 'json' }); c.on('data', m => { this.heardP = performance.now(); if (!this.direct) { this.direct = true; setTimeout(() => this.direct && this.relay.pause(), 1500); } this.recv(m); }); c.on('close', () => { this.direct = false; this.relay.resume(); }); c.on('error', () => { }); }
   recv(m) { this.heard = performance.now(); if (!this.ok) { this.ok = true; this.cb.link(true); } if (m && m.t !== 'hb') this.cb.msg(m); }

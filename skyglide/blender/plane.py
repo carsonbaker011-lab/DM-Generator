@@ -1,3 +1,4 @@
+import sys
 """1930s open-cockpit biplane, nose along +Y (three.js -Z)."""
 from common import *
 def se(n,a,b,z,y,p=2.3):
@@ -86,10 +87,15 @@ def movable():
         m.grid(P,'wood',np.stack(np.meshgrid(t*1.2,np.linspace(0,.3,7),indexing='ij'),-1)[...,::-1])
     a=np.linspace(0,2*np.pi,17); m.grid(np.array([[(r*np.cos(t),y,r*np.sin(t)) for t in a] for r,y in((.14,-.10),(.14,.04),(.10,.16),(.04,.24),(.002,.26))]),'pl_metal'); out.append((m,'prop',(0,3.05,.02)))
     return out
+def clean(o):
+    """merge seams and point every face outward, so light and baked shading land on the right side"""
+    import bmesh; bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=.0004); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(o.data); bm.free(); o.data.update()
 if __name__=='__main__':
-    reset(); b=body(); print('tris',b.tris()); o=b.obj('body'); import bmesh; bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=.0004); bm.to_mesh(o.data); bm.free(); bake_ao(o,64,1.6,ground=False); o.hide_render=True; L=[o]
-    for m,n,p in movable(): q=m.obj(n); bake_ao(q,16,.6,ground=False); q.location=p; q.hide_render=True; L.append(q)
+    reset(); b=body(); print('tris',b.tris()); o=b.obj('body'); clean(o); bake_ao(o,64,1.6,ground=False); o.hide_render=True; L=[o]
+    for m,n,p in movable(): q=m.obj(n); clean(q); bake_ao(q,16,.6,ground=False); q.location=p; q.hide_render=True; L.append(q)
     export(L,'plane.glb'); bpy.ops.wm.save_as_mainfile(filepath=TMP+'/plane.blend')
+    import os
+    if os.environ.get('NOPREVIEW'): sys.exit()
     # studio preview
     s=bpy.context.scene; s.cycles.samples=32; s.view_settings.view_transform='AgX'; C={'pl_red':(.55,.02,.015),'pl_cream':(.8,.72,.55),'pl_metal':(.7,.7,.72),'pl_dark':(.03,.03,.03),'pl_rubber':(.03,.03,.03),'leather':(.16,.07,.03),'skin':(.6,.35,.25),'wood':(.25,.12,.05),'glass':(.7,.8,.85)}
     for m in bpy.data.materials: m.use_nodes=True; b=[x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED'][0]; b.inputs['Base Color'].default_value=(*C.get(m.name,(1,0,1)),1); b.inputs['Roughness'].default_value=.3; b.inputs['Metallic'].default_value=float(m.name=='pl_metal')
