@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tiny gods</title>
+<meta name="claude:search" content="A god game and civilization simulator that runs itself. Hundreds of little pixel people build towns, found religions, fight wars and write their own history book while you send meteors, plagues, prophets, floods and commandments. Pixel-art island map with a plum chronicle panel. Similar to WorldBox, Populous or a sandbox life simulation.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Grenze:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{color-scheme:dark;--plum:#2b1036;--plum2:#411a50;--ink:#fdeaf2;--soft:#d3a9cd;--sun:#ffcf3a;--sea:#0f4d68}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:17px/1.4 Grenze,Georgia,serif;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 360px}
+h1,h2,h3,.yr{font-family:"Grenze Gotisch",Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--sun);outline-offset:-2px}
+[hidden]{display:none!important}
+#stage{position:relative;overflow:hidden;height:100%}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
+#map.cast{cursor:crosshair}
+#hud{position:absolute;left:12px;top:12px;background:var(--plum);padding:10px 16px 11px;border-radius:4px 18px 18px 4px;max-width:min(320px,62%);pointer-events:none}
+.yr{font-size:34px}
+#hud p{margin:2px 0 0;font-size:16px;line-height:1.25}
+#god{color:var(--sun)}
+#time{position:absolute;right:12px;top:12px;display:flex;background:var(--plum);border-radius:18px 4px 4px 18px;overflow:hidden;flex-wrap:wrap;max-width:210px}
+#time button{height:44px;flex:1 0 46px;padding:0 8px}
+#time button[aria-pressed=true]{background:var(--sun);color:var(--plum);font-weight:600}
+#skip{flex-basis:100%!important;border-top:1px solid var(--plum2)!important}
+#dock{position:absolute;left:12px;right:12px;bottom:12px;margin:auto;width:fit-content;max-width:calc(100% - 24px);background:var(--plum);border-radius:18px;padding:6px;display:grid;grid-template-columns:repeat(13,minmax(0,64px))}
+#dock button{display:grid;justify-items:center;gap:1px;padding:6px 0 4px;border-radius:13px;font-size:15px;line-height:1.1;min-height:52px}
+#dock svg{width:28px;height:28px}
+#dock button:hover{background:var(--plum2)}
+#dock button[aria-pressed=true]{background:var(--sun);color:var(--plum);font-weight:600}
+#hint{position:absolute;left:0;right:0;bottom:96px;margin:auto;width:fit-content;max-width:88%;background:var(--sun);color:var(--plum);padding:5px 14px;border-radius:14px;font-weight:600;text-align:center;pointer-events:none}
+#card{position:absolute;left:12px;top:142px;width:min(280px,calc(100% - 24px));background:var(--ink);color:var(--plum);padding:14px 16px;border-radius:4px 18px 18px 18px}
+#card h2{font-size:28px;padding-right:34px}
+#card p{margin:5px 0 0;line-height:1.3}
+#card q{display:block;margin-top:8px;font-style:italic;font-size:18px;line-height:1.25}
+#card .x{position:absolute;right:2px;top:2px;width:44px;height:44px;font-size:24px}
+#card .go{margin-top:10px;background:var(--plum);color:var(--ink);padding:0 16px;height:44px;border-radius:12px}
+aside{background:var(--plum);display:flex;flex-direction:column;height:100%;overflow:hidden}
+aside header{padding:16px 20px 0}
+aside h1{font-size:38px}
+#sub{margin:2px 0 8px;color:var(--soft);font-style:italic}
+#tabs{display:flex;padding:0 12px;border-bottom:2px solid var(--plum2)}
+#tabs button{flex:1;height:44px;color:var(--soft)}
+#tabs button[aria-selected=true]{color:var(--sun);box-shadow:inset 0 -3px var(--sun)}
+#body{flex:1;overflow-y:auto;padding:4px 20px 20px;scrollbar-color:var(--plum2) transparent}
+#body h2{font-size:27px;color:var(--sun);margin:22px 0 4px}
+#body h2 small{display:block;font:italic 16px Grenze,serif;color:var(--soft)}
+.e{display:grid;grid-template-columns:42px 1fr;gap:4px 8px;width:100%;text-align:left;padding:6px 0;line-height:1.32}
+.e b{color:var(--soft);font-weight:400;font-variant-numeric:tabular-nums}
+.e.big{font-size:19px;line-height:1.25}.e.you span{color:#ffe08a}
+.e:hover span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.r{padding:14px 0;border-bottom:1px solid var(--plum2)}
+.r h3{font-size:24px;display:flex;gap:9px;align-items:center}
+.r i.f{width:16px;height:20px;clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);flex:none}
+.r p{margin:3px 0 0;line-height:1.3}.r .bar{height:7px;background:var(--plum2);margin-top:8px;border-radius:4px;overflow:hidden}.r .bar u{display:block;height:100%}
+.r .say{color:#ffe08a;font-style:italic}
+footer{display:flex;gap:8px;padding:10px 20px;border-top:2px solid var(--plum2)}
+footer button{flex:1;height:44px;background:var(--plum2);border-radius:12px;font-size:16px}
+footer button.hot{background:#e23d4d}
+#open{display:none}
+dialog{border:0;background:var(--ink);color:var(--plum);border-radius:20px;padding:22px;width:min(430px,92vw)}
+dialog::backdrop{background:#1a0722b0}
+dialog h2{font-size:32px}dialog p{margin:6px 0 12px}
+dialog input{width:100%;height:48px;border:2px solid var(--plum);border-radius:12px;padding:0 12px;background:#fff;font-size:18px;color:var(--plum)}
+dialog menu{display:flex;gap:8px;margin:14px 0 0;padding:0}
+dialog menu button{flex:1;height:46px;border-radius:12px;background:#ecc8dd}
+dialog menu .ok{background:var(--plum);color:var(--ink)}
+#veil{position:absolute;inset:0;background:#1a0722d0;display:grid;place-content:center;text-align:center;z-index:5}
+#veil .yr{font-size:64px}
+@media(max-width:1180px){#dock{grid-template-columns:repeat(7,minmax(0,64px))}#hint{bottom:148px}}
+@media(max-width:899px){
+body{display:block}
+aside{position:fixed;left:0;right:0;bottom:0;height:62%;border-radius:22px 22px 0 0;transform:translateY(100%);visibility:hidden;transition:transform .25s,visibility .25s;z-index:4}
+aside.on{transform:none;visibility:visible}
+aside h1{font-size:30px}
+#open{display:block;position:absolute;left:12px;right:12px;bottom:142px;margin:auto;max-width:460px;width:calc(100% - 24px);background:var(--ink);color:var(--plum);border-radius:14px;padding:7px 14px;text-align:left;min-height:44px;line-height:1.2;font-size:16px}
+#open span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#hint{bottom:208px}
+#hud{padding:7px 12px;max-width:calc(100% - 190px)}.yr{font-size:27px}#hud p{font-size:15px}
+#time{max-width:154px}#time button{flex-basis:36px;padding:0 2px}
+#card{top:124px}
+}
+@media(max-height:560px){#card{top:12px;z-index:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="map" aria-label="The world. Drag to move, scroll or pinch to zoom, tap to use the chosen power."></canvas>
+<div id="hud"><div class="yr" id="year">Year 1</div><p id="pop"></p><p id="god"></p></div>
+<div id="time" role="group" aria-label="Speed"></div>
+<div id="card" hidden></div>
+<div id="hint" hidden></div>
+<button id="open" aria-label="Open the chronicle"><span></span></button>
+<div id="dock" role="toolbar" aria-label="Powers"></div>
+<div id="veil"><div class="yr" id="vy">In the beginning</div><p id="vs">The first families are finding their way ashore.</p></div>
+</div>
+<aside id="side">
+<header><h1>The chronicle</h1><p id="sub"></p></header>
+<div id="tabs" role="tablist"></div>
+<div id="body"></div>
+<footer><button id="copy">Copy the book</button><button id="snd">Sound on</button><button id="fresh">New world</button></footer>
+</aside>
+<dialog id="speak"><form method="dialog"><h2>Speak to them</h2><p id="who"></p><input id="words" maxlength="90" autocomplete="off" placeholder="Never trust a goose" aria-label="Your commandment"><menu><button type="button" id="hush">Say nothing</button><button class="ok" id="say">Speak</button></menu></form></dialog>
+<script src="sim.js"></script>
+<script src="view.js"></script>
+</body>
+</html>
