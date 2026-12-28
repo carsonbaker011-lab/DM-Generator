@@ -9,7 +9,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}body{margin:0;background:#48667a;color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
 #bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-main,#lib,#notes{max-width:460px;margin:auto;padding:calc(max(env(safe-area-inset-top,0px),var(--cut,0px)) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 28px)}
+main,#lib,#notes,#vault{max-width:460px;margin:auto;padding:calc(max(env(safe-area-inset-top,0px),var(--cut,0px)) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 28px)}
 main{display:grid;gap:14px}
 h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.15;font-weight:500;letter-spacing:-.02em}h2{font-size:16px;font-weight:500}h3{font-size:16px;font-weight:600}
 .glass{border-radius:28px;padding:16px;background:linear-gradient(140deg,#ffffff3d,#ffffff14 38%,#ffffff0f 65%,#ffffff2b);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
@@ -35,6 +35,10 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .bar i{display:block;height:10px;border-radius:5px;background:#0d2a3d4d;box-shadow:inset 0 0 0 1px #ffffff2e;overflow:hidden;margin-top:6px}.bar i::before{content:"";display:block;height:100%;width:var(--p,0%);border-radius:5px;background:linear-gradient(90deg,#a9caff,#fff);transition:width .8s cubic-bezier(.2,.9,.25,1)}
 #dunk .line{margin-top:12px}
 #today{display:block;width:100%;text-align:left;border-radius:20px;padding:11px 16px}#today small{display:block;font-size:13px;color:var(--soft)}
+#clips{display:grid;gap:12px;margin-top:14px}#clips article{border-radius:22px;padding:12px}.clip{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left}.clip:disabled{opacity:1}
+.clip b{display:block;font-weight:500}.clip small{font-size:13px;color:var(--soft)}#clips .line{margin-top:8px;justify-content:flex-end}
+#rec{width:100%;margin-top:16px;border-radius:28px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:17px;font-weight:500;min-height:64px}#rec i{width:20px;height:20px;border-radius:50%;background:#ff5b60;box-shadow:0 0 0 3px #fff}
+#sure{position:fixed;inset:0;z-index:6;background:#0f273780;display:grid;place-items:center;padding:20px}#sure>div{max-width:340px;background:linear-gradient(140deg,#6b8ba0e6,#46657af2)}#sure p{margin:8px 0 18px}#syes{background:#fffffff0;color:#173f6b;font-weight:500}
 #nform{margin-top:16px;display:grid;gap:14px}label{font-size:14px;color:var(--soft)}
 input,textarea{display:block;width:100%;margin-top:5px;font:16px/1.4 Inter,system-ui,sans-serif;color:#fff;border:0;border-radius:15px;background:#0d2a3d4d;box-shadow:inset 0 0 0 1px #ffffff52;padding:11px 12px;min-height:46px;-webkit-user-select:text;user-select:text;resize:none}
 input:focus-visible,textarea:focus-visible{outline:2px solid #fff}::placeholder{color:#d3dee6}
@@ -58,7 +62,7 @@ input:focus-visible,textarea:focus-visible{outline:2px solid #fff}::placeholder{
 <p class="glass" id="note" role="alert" hidden></p>
 <section class="glass" aria-label="To do"><div id="list"></div><div class="line" id="more"></div></section>
 <section class="glass"><h2>This week</h2><div id="bars"></div><div class="line" id="games" style="margin-top:14px"><span>Game days</span><button class="chip" data-g="1">Tue</button><button class="chip" data-g="3">Thu</button></div></section>
-<section class="glass" id="dunk"><h2>Road to the dunk</h2><div class="bar"><div><span id="nx"></span><span id="nn"></span></div><i id="db"></i></div><div class="line"><button class="chip" id="back">Undo</button><span></span><button class="chip" id="hit">I did it</button></div></section>
+<section class="glass" id="dunk"><h2>Road to the dunk</h2><div class="bar"><div><span id="nx"></span><span id="nn"></span></div><i id="db"></i></div><div class="line"><button class="chip" id="back">Undo</button><span></span><button class="chip" id="film" hidden>Record</button><button class="chip" id="hit">I did it</button></div></section>
 </main>
 <section id="lib" hidden><div class="nav"><button class="glass rnd" id="back2" aria-label="Back to today"><svg class="i" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button><span class="gap"></span><button class="chip" id="pick">Pick one for me</button></div>
 <h1>Exercises to try</h1><p class="soft sub">Stuck? Swap one of these into today’s plan. Swap, don’t add extra.</p><div class="cats" id="cats"></div><p class="soft" id="about"></p><div id="ex"></div></section>
@@ -70,7 +74,10 @@ input:focus-visible,textarea:focus-visible{outline:2px solid #fff}::placeholder{
 <div><label id="ol">What’s off? Leave blank for just a note.</label><div class="line" id="offs" role="group" aria-labelledby="ol" style="margin-top:8px"><button type="button" class="chip" data-o="prac">Practice and games</button><button type="button" class="chip" data-o="lift">Lifting</button><button type="button" class="chip" data-o="ball">Basketball</button><button type="button" class="chip" data-o="plyo">Plyos</button></div></div>
 <p id="nerr" role="alert"></p><div class="line"><button type="button" class="chip" id="ndel" hidden>Delete</button><button type="button" class="chip" id="ncan" hidden>Cancel</button><span></span><button class="chip" id="nsave">Save</button></div></form>
 <div id="nlist"></div></section>
-<div id="menu" hidden><nav class="glass" id="sheet" role="dialog" aria-modal="true" aria-label="Menu"><button class="rnd" id="close" aria-label="Close menu"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="go" id="gotoday"><span class="tile"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Today</button><button class="go" id="gonotes"><span class="tile"><svg class="i" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18z"/></svg></span>Notes and time off</button><h2>Exercises to try</h2><div id="mcats"></div><button class="go" id="addw" hidden><span class="tile"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span>Add home screen widget</button></nav></div>
+<section id="vault" hidden><div class="nav"><button class="glass rnd" id="back4" aria-label="Back to today"><svg class="i" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button></div>
+<h1 id="vh"></h1><p class="soft sub" id="vs"></p><button class="glass" id="rec"><i></i>Record a jump</button><p class="soft" id="vsize" role="status" style="margin-top:14px"></p><div id="clips"></div></section>
+<div id="sure" hidden><div class="glass" role="alertdialog" aria-modal="true" aria-labelledby="sh" aria-describedby="sp"><h2 id="sh">Did you really dunk it?</h2><p id="sp">This opens your jump vault. Only say yes if you threw one down.</p><div class="line"><button class="chip" id="sno">Not yet</button><span></span><button class="chip" id="syes">Yes, I dunked</button></div></div></div>
+<div id="menu" hidden><nav class="glass" id="sheet" role="dialog" aria-modal="true" aria-label="Menu"><button class="rnd" id="close" aria-label="Close menu"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="go" id="gotoday"><span class="tile"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Today</button><button class="go" id="gonotes"><span class="tile"><svg class="i" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18z"/></svg></span>Notes and time off</button><button class="go" id="govault" hidden><span class="tile"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>Jump vault</button><h2>Exercises to try</h2><div id="mcats"></div><button class="go" id="addw" hidden><span class="tile"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span>Add home screen widget</button></nav></div>
 <script>{
 const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),dow=d=>(d.getDay()+6)%7,mon=d=>add(d,-dow(d));
@@ -123,7 +130,11 @@ function tap(e){const b=e.target.closest('[data-k]');if(!b||b.disabled)return;co
  const all=Object.keys(plan().r).every(x=>day(sel)[x]);try{self.Native?Native.haptic():navigator.vibrate?.(all?[20,40,30]:15)}catch{}tone(all?[523,659,784,1047]:count(k)===goal(k,t)?[523,659,784]:[560])}
 $('list').onclick=$('more').onclick=tap;
 $('games').onclick=e=>{const g=e.target.dataset.g;if(g)put('w-'+key(mon(sel)),{...wkOf(sel),['g'+g]:!wkOf(sel)['g'+g]})};
-$('hit').onclick=()=>{put('climb',{...get('climb'),['s'+climb().indexOf(false)]:true});tone([440,554,659,880])};
+const DUNK=5; // One-hand dunk opens the vault; Vault.java checks the same step
+function ask(o){$('sure').hidden=!o;M.inert=o;(o?$('sno'):$('hit')).focus({preventScroll:true})}
+$('hit').onclick=()=>{if(self.Native&&climb().indexOf(false)===DUNK)return ask(true);did()};
+$('sno').onclick=()=>ask(false);$('syes').onclick=()=>{ask(false);did();if(clips().length)show('vault')};
+const did=()=>{put('climb',{...get('climb'),['s'+climb().indexOf(false)]:true});tone([440,554,659,880])};
 $('back').onclick=()=>{put('climb',{...get('climb'),['s'+climb().lastIndexOf(true)]:false});tone([260])};
 $('prev').onclick=()=>{sel=add(sel,-1);draw()};$('next').onclick=()=>{sel=add(sel,1);draw()};
 // exercise library: [name, sets, how, needs, impact]
@@ -180,6 +191,19 @@ upper:['Upper body and core','Arm swing, contact at the rim and a stronger grip 
 ['Hanging leg raises','3×10','No swinging. Curl your hips up at the top.','Bar',st],
 ['Pallof press','3×10 each side','Press the band out and don’t let it twist you.','Band or cable',st],
 ['Plate pinches','3×20 s','Pinch two plates, smooth side out. Helps you palm the ball.','Weight plates',st]]]};
+// jump vault, in the Android app only
+const clips=()=>{try{return JSON.parse(Native.clips())}catch{return[]}},mb=b=>b<1e6?'under 1 MB':b<1e9?Math.round(b/1e6)+' MB':(b/1e9).toFixed(1)+' GB';
+let sureDel=null;
+function drawVault(msg){const open=climb()[DUNK],a=clips(),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+ $('vh').textContent=open?'Vault open':'Jump vault';$('vs').textContent=open?'You dunked it. Watch how far you came.':'Locked until your one-hand dunk. No peeking.';
+ $('vsize').textContent=msg||(a.length?a.length+(a.length===1?' clip, ':' clips, ')+mb(a.reduce((s,c)=>s+c.bytes,0))+'. They’re only in this app, so uninstalling it deletes them.':'No clips yet. Film your best jump today and you’ll have something to look back on.');
+ $('clips').replaceChildren(...(open?a.slice().reverse():a).map(c=>{const r=el('article','glass'),b=el('button','clip'),t=el('span','tile'),w=el('span'),l=el('div','line'),d=el('button','chip',sureDel===c.id?'Delete for good?':'Delete');
+  t.innerHTML=ic(open?'<path d="M8 5.5v13l11-6.5z"/>':'<rect x="5" y="11" width="14" height="9" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>');w.append(el('b','',new Date(c.at).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})),el('small','',Math.floor(c.secs/60)+':'+pad(c.secs%60)+(c.goal?' · Going for: '+c.goal:'')));
+  b.append(t,w);b.disabled=!open;b.onclick=()=>Native.play(c.id);
+  if(open){const s=el('button','chip','Save to phone');s.onclick=()=>{s.disabled=true;setTimeout(()=>drawVault(Native.exportClip(c.id)?'Saved to your gallery, in the Dunk folder.':'That didn’t save. Check your phone’s free space.'),30)};l.append(s)}
+  d.onclick=()=>{if(sureDel!==c.id){sureDel=c.id;return drawVault()}sureDel=null;drawVault(Native.deleteClip(c.id)?'':'That clip couldn’t be deleted.')};l.append(d);r.append(b,l);return r}))}
+const film=()=>{const s=climb(),x=s.indexOf(false);Native.record(x<0?'':STEPS[x].toLowerCase())};
+$('film').onclick=$('rec').onclick=film;$('govault').onclick=()=>{sureDel=null;show('vault')};$('back4').onclick=()=>show('main');
 let edit=null,offs=new Set();
 const D_=q=>{const[y,m,d]=q.split('-').map(Number);return new Date(y,m-1,d)},sh=q=>D_(q).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const paint=()=>{$('nerr').textContent='';for(const b of $('offs').children)b.setAttribute('aria-pressed',offs.has(b.dataset.o))};
@@ -199,23 +223,23 @@ $('cats').innerHTML=L.map(([k,v])=>`<button class="chip" data-c="${k}">${v[0]}</
 function lib(k){cat=k;$('about').textContent=LIB[k][1];$('ex').innerHTML=LIB[k][3].map(e=>`<article class="glass"><div class="r"><h3>${e[0]}</h3><span>${e[1]}</span></div><p>${e[2]}</p><small>${e[4]} · Needs: ${e[3].toLowerCase()}</small></article>`).join('');
  for(const b of $('cats').children){const on=b.dataset.c===k;b.setAttribute('aria-pressed',on);if(on)$('cats').scrollLeft=b.offsetLeft-$('cats').offsetLeft-16}}
 const M=document.querySelector('main');
-function show(v){menu(false);M.hidden=v!=='main';$('lib').hidden=v!=='lib';$('notes').hidden=v!=='notes';scrollTo(0,0)}
+function show(v){menu(false);M.hidden=v!=='main';$('lib').hidden=v!=='lib';$('notes').hidden=v!=='notes';$('vault').hidden=v!=='vault';if(v==='vault')drawVault();scrollTo(0,0)}
 const view=l=>show(l?'lib':'main');
-function menu(on){if($('menu').hidden!==on)return;$('menu').hidden=!on;M.inert=$('lib').inert=$('notes').inert=on;(on?$('close'):$('open')).focus({preventScroll:true})}
+function menu(on){if($('menu').hidden!==on)return;$('menu').hidden=!on;M.inert=$('lib').inert=$('notes').inert=$('vault').inert=on;(on?$('close'):$('open')).focus({preventScroll:true})}
 $('open').onclick=()=>menu(true);$('close').onclick=()=>menu(false);$('menu').onclick=e=>{if(e.target===$('menu'))menu(false)};
 $('addw').onclick=()=>{menu(false);if(!Native.pinWidget())note('To add it: hold an empty spot on your home screen, tap Widgets, then Dunk.')};
 $('gotoday').onclick=()=>{sel=add(today,0);draw();view(false)};$('back2').onclick=$('back3').onclick=()=>view(false);$('addn').onclick=$('gonotes').onclick=()=>{fill();show('notes')};$('today').onclick=()=>{const n=on_(sel)[0];fill(n);show('notes')};
 $('mcats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){view(true);lib(b.dataset.c)}};$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(b)lib(b.dataset.c)};
 $('pick').onclick=()=>{const c=[...$('ex').children],old=c.findIndex(x=>x.classList.contains('hot'));let n=Math.floor(Math.random()*(c.length-(old>=0)));if(old>=0&&n>=old)n++;c.forEach((x,i)=>x.classList.toggle('hot',i===n));c[n].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});tone([523,659])};
 // phone back button: close the menu or library first; false lets the app close
-self.goBack=()=>{if(!$('menu').hidden){menu(false);return true}if(M.hidden){view(false);return true}return false};
+self.goBack=()=>{if(!$('sure').hidden){ask(false);return true}if(!$('menu').hidden){menu(false);return true}if(M.hidden){view(false);return true}return false};
 addEventListener('keydown',e=>{if(e.key==='Escape')goBack()});
 document.addEventListener('visibilitychange',()=>{const n=new Date();if(!document.hidden&&key(n)!==key(today)){today=n;sel=add(n,0);draw()}});
 draw();
 {const h=self.claude?.hot;h?.snapshot?.(()=>({nv:!$('notes').hidden,edit,t:$('ntext').value,f:$('nfrom').value,to:$('nto').value,o:[...offs]}));h?.ready?.(d=>{if(!d?.nv)return;fill();edit=d.edit;$('ntext').value=d.t;$('nfrom').value=d.f;$('nto').value=d.to;offs=new Set(d.o);$('ndel').hidden=$('ncan').hidden=!edit;$('nh').textContent=edit?'Edit note':'New note';paint();show('notes')})}
 (async()=>{const mem=()=>{ready=true;note('Not saving in this view. Open the page signed in to Claude to keep your progress.');draw()};
  // inside the Android app: saved on the phone
- if(self.Native){self.reloadDocs=()=>{try{docs=JSON.parse(Native.load());ready=true;note('')}catch{ready=false;note('Couldn’t read your saved sessions. Close the app and open it again.')}draw()};col={doc:id=>({set:async v=>{if(!Native.save(id,JSON.stringify(v)))throw 0}})};$('addw').hidden=false;return reloadDocs()}
+ if(self.Native){self.reloadDocs=()=>{try{docs=JSON.parse(Native.load());ready=true;note('')}catch{ready=false;note('Couldn’t read your saved sessions. Close the app and open it again.')}draw();if(!$('vault').hidden)drawVault()};col={doc:id=>({set:async v=>{if(!Native.save(id,JSON.stringify(v)))throw 0}})};$('addw').hidden=$('film').hidden=$('govault').hidden=false;return reloadDocs()}
  if(!self.claude?.use)return mem();
  const slow=setTimeout(()=>note('Can’t reach your saved sessions yet. Still trying.'),10000);
  try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=db&&user&&await user.id();if(!id){clearTimeout(slow);return mem()}

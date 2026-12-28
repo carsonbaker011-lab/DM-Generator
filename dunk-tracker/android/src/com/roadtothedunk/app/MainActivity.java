@@ -3,6 +3,7 @@ package com.roadtothedunk.app;
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.HapticFeedbackConstants;
 import android.view.WindowInsets;
@@ -122,6 +123,32 @@ public class MainActivity extends Activity {
             AppWidgetManager m = getSystemService(AppWidgetManager.class);
             return m.isRequestPinAppWidgetSupported()
                     && m.requestPinAppWidget(new ComponentName(MainActivity.this, Widget.class), null, null);
+        }
+
+        @JavascriptInterface
+        public String clips() {
+            return Vault.list(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void record(String goal) {
+            startActivity(new Intent(MainActivity.this, RecordActivity.class).putExtra("goal", goal));
+        }
+
+        /** Does nothing while the vault is locked. */
+        @JavascriptInterface
+        public void play(String id) {
+            if (Vault.unlocked(MainActivity.this)) startActivity(new Intent(MainActivity.this, PlayActivity.class).putExtra("id", id));
+        }
+
+        @JavascriptInterface
+        public boolean deleteClip(String id) {
+            return Vault.delete(MainActivity.this, id);
+        }
+
+        @JavascriptInterface
+        public boolean exportClip(String id) {
+            return Vault.export(MainActivity.this, id);
         }
 
         @JavascriptInterface
