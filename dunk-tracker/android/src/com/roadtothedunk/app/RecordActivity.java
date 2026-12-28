@@ -76,8 +76,12 @@ public class RecordActivity extends Activity implements TextureView.SurfaceTextu
         root.addView(view, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
         info = text("", 17);
         info.setGravity(Gravity.CENTER);
-        info.setShadowLayer(8, 0, 1, 0xFF000000);
-        FrameLayout.LayoutParams top = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
+        info.setPadding(dp(18), dp(10), dp(18), dp(10));
+        GradientDrawable plate = new GradientDrawable();
+        plate.setColor(0x99142836);
+        plate.setCornerRadius(dp(22));
+        info.setBackground(plate);
+        FrameLayout.LayoutParams top = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         top.setMargins(dp(24), dp(56), dp(24), 0);
         root.addView(info, top);
 
@@ -152,7 +156,7 @@ public class RecordActivity extends Activity implements TextureView.SurfaceTextu
         t.setGravity(Gravity.CENTER);
         t.setMinHeight(dp(46));
         t.setPadding(dp(18), 0, dp(18), 0);
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0x8C6F8FA4, 0x8C2F4A5C});
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xB36F8FA4, 0xB32F4A5C});
         g.setCornerRadius(dp(23));
         g.setStroke(dp(1), 0x99FFFFFF);
         t.setBackground(g);
@@ -414,8 +418,28 @@ public class RecordActivity extends Activity implements TextureView.SurfaceTextu
         starting = true;
         draw();
         boolean mic = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
-        MediaRecorder r = new MediaRecorder();
+        MediaRecorder r = mic ? prepare(true) : null;
+        if (r == null) r = prepare(false); // a silent clip beats losing the jump
+        if (r == null) {
+            broken();
+            return;
+        }
         recorder = r;
+        MediaRecorder ready = r;
+        start(CameraDevice.TEMPLATE_RECORD, List.of(preview, r.getSurface()), () -> {
+            if (recorder != ready) return;
+            ready.start();
+            starting = false;
+            recording = true;
+            startedAt = SystemClock.elapsedRealtime();
+            draw();
+            clock();
+        });
+    }
+
+    /** A recorder ready to start, or null if this phone refused the setup. */
+    private MediaRecorder prepare(boolean mic) {
+        MediaRecorder r = new MediaRecorder();
         try {
             if (mic) r.setAudioSource(MediaRecorder.AudioSource.CAMCORDER);
             r.setVideoSource(MediaRecorder.VideoSource.SURFACE);
@@ -436,24 +460,20 @@ public class RecordActivity extends Activity implements TextureView.SurfaceTextu
             });
             r.setOutputFile(temp);
             r.prepare();
+            return r;
         } catch (IOException | RuntimeException e) {
-            broken();
-            return;
+            r.release();
+            return null;
         }
-        start(CameraDevice.TEMPLATE_RECORD, List.of(preview, r.getSurface()), () -> {
-            if (recorder != r) return;
-            r.start();
-            starting = false;
-            recording = true;
-            startedAt = SystemClock.elapsedRealtime();
-            draw();
-            clock();
-        });
     }
 
     private void clock() {
         if (!recording) return;
         long s = (SystemClock.elapsedRealtime() - startedAt) / 1000;
+        if (s >= MAX_SECONDS) {
+            tapRecord();
+            return;
+        }
         info.setText(String.format(java.util.Locale.US, "%d:%02d", s / 60, s % 60));
         ui.postDelayed(this::clock, 250);
     }
