@@ -28,6 +28,13 @@ final class Plan {
         }
     }
 
+    /** The week's goal for a session once the days marked off are taken out. */
+    static int goal(int k, boolean tue, boolean thu, boolean[] off) {
+        int n = 0;
+        for (int d = 0; d < 7; d++) if (planned(KEYS[k], d, tue, thu) && !off[d]) n++;
+        return Math.min(GOALS[k], n);
+    }
+
     static String name(String key, boolean game) {
         switch (key) {
             case "plyo": return "Plyos";

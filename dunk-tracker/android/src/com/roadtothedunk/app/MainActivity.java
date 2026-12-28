@@ -11,6 +11,7 @@ import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 
 /** Full-screen shell around the bundled page. No internet permission: everything stays on the phone. */
 public class MainActivity extends Activity {
@@ -41,9 +42,14 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        setContentView(web);
+        FrameLayout frame = new FrameLayout(this);
+        frame.setBackgroundColor(0xFF48667A);
+        frame.addView(web);
+        setContentView(frame);
         getWindow().setDecorFitsSystemWindows(false);
-        web.setOnApplyWindowInsetsListener((v, insets) -> {
+        frame.setOnApplyWindowInsetsListener((v, insets) -> {
+            // make room for the keyboard so it never covers the note being typed
+            v.setPadding(0, 0, 0, insets.getInsets(WindowInsets.Type.ime()).bottom);
             cutPx = insets.getInsets(WindowInsets.Type.displayCutout()).top;
             sendCutout();
             return insets;

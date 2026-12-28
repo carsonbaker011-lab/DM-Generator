@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Road to the dunk</title>
-<meta name="claude:search" content="A simple one-screen basketball training checklist. It shows the date, what to do today (plyos, lifting, basketball, practice or a game) with check marks, and progress bars for the week and for the next dunk milestone. A menu opens a library of plyometric and lifting exercises sorted by type. Clear liquid glass panels over a soft blurred steel-blue scene; similar to a habit tracker or daily to-do list.">
+<meta name="claude:search" content="A simple one-screen basketball training checklist. It shows the date, what to do today (plyos, lifting, basketball, practice or a game) with check marks, and progress bars for the week and for the next dunk milestone. Notes with dates can mark time off, such as a school break or a trip, and the plan adjusts. A menu opens a library of plyometric and lifting exercises sorted by type. Clear liquid glass panels over a soft blurred steel-blue scene; similar to a habit tracker or daily to-do list.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#fff;--soft:#e3ebf1;--blue:#1d4f86}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}body{margin:0;background:#48667a;color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
 #bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-main,#lib{max-width:460px;margin:auto;padding:calc(max(env(safe-area-inset-top,0px),var(--cut,0px)) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 28px)}
+main,#lib,#notes{max-width:460px;margin:auto;padding:calc(max(env(safe-area-inset-top,0px),var(--cut,0px)) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 28px)}
 main{display:grid;gap:14px}
 h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.15;font-weight:500;letter-spacing:-.02em}h2{font-size:16px;font-weight:500}h3{font-size:16px;font-weight:600}
 .glass{border-radius:28px;padding:16px;background:linear-gradient(140deg,#ffffff3d,#ffffff14 38%,#ffffff0f 65%,#ffffff2b);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
@@ -34,6 +34,12 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .bar{margin-top:10px}.bar div{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
 .bar i{display:block;height:10px;border-radius:5px;background:#0d2a3d4d;box-shadow:inset 0 0 0 1px #ffffff2e;overflow:hidden;margin-top:6px}.bar i::before{content:"";display:block;height:100%;width:var(--p,0%);border-radius:5px;background:linear-gradient(90deg,#a9caff,#fff);transition:width .8s cubic-bezier(.2,.9,.25,1)}
 #dunk .line{margin-top:12px}
+#today{display:block;width:100%;text-align:left;border-radius:20px;padding:11px 16px}#today small{display:block;font-size:13px;color:var(--soft)}
+#nform{margin-top:16px;display:grid;gap:14px}label{font-size:14px;color:var(--soft)}
+input,textarea{display:block;width:100%;margin-top:5px;font:16px/1.4 Inter,system-ui,sans-serif;color:#fff;border:0;border-radius:15px;background:#0d2a3d4d;box-shadow:inset 0 0 0 1px #ffffff52;padding:11px 12px;min-height:46px;-webkit-user-select:text;user-select:text;resize:none}
+input:focus-visible,textarea:focus-visible{outline:2px solid #fff}::placeholder{color:#d3dee6}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#nsave{background:#fffffff0;color:#173f6b;font-weight:500}#nerr{min-height:20px;font-size:14px}
+#nlist{display:grid;gap:12px;margin-top:12px}#nlist button{display:block;width:100%;text-align:left;border-radius:22px}#nlist b{display:block;font-weight:500;overflow-wrap:anywhere}#nlist small{font-size:13px;color:var(--soft)}
 #menu{position:fixed;inset:0;z-index:5;background:#0f273757;animation:in .18s}@keyframes in{from{opacity:0}}
 #sheet{position:absolute;left:10px;top:calc(max(env(safe-area-inset-top,0px),var(--cut,0px)) + 8px);width:min(300px,calc(100% - 20px));max-height:calc(100% - var(--cut,0px) - 24px);overflow-y:auto;background:linear-gradient(140deg,#6b8ba0cc,#46657ad9);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}
 #sheet h2{padding:14px 4px 4px;color:var(--soft);font-size:14px;font-weight:400}#sheet .go{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-size:17px;padding:5px 0;min-height:52px}
@@ -46,8 +52,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <svg id="bg" viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#54788f"/><stop offset=".45" stop-color="#3f6075"/><stop offset=".72" stop-color="#4b6171"/><stop offset="1" stop-color="#6a7076"/></linearGradient><filter id="f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="26"/></filter></defs>
 <rect width="400" height="860" fill="url(#s)"/><g filter="url(#f)"><path d="M-40 -20H90V330H-40Z" fill="#a9c8da" opacity=".5"/><path d="M150 60H190V420H150Z" fill="#8fb3c8" opacity=".45"/><path d="M290 -30H440V250H290Z" fill="#9dbfd3" opacity=".45"/><ellipse cx="330" cy="330" rx="90" ry="60" fill="#23465a" opacity=".8"/><ellipse cx="60" cy="440" rx="120" ry="60" fill="#2c4d60" opacity=".75"/><path d="M-40 560Q200 520 440 590V640H-40Z" fill="#a4b4bf" opacity=".45"/><ellipse cx="320" cy="760" rx="130" ry="60" fill="#b3b6b8" opacity=".4"/><ellipse cx="40" cy="800" rx="110" ry="70" fill="#3f5361" opacity=".8"/></g></svg>
 <main>
-<header><div class="nav"><button class="glass rnd" id="open" aria-label="Menu" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg></button><span class="gap"></span><button class="glass rnd" id="prev" aria-label="Previous day"><svg class="i" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button><button class="glass rnd" id="next" aria-label="Next day"><svg class="i" viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button></div>
+<header><div class="nav"><button class="glass rnd" id="open" aria-label="Menu" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg></button><span class="gap"></span><button class="glass rnd" id="addn" aria-label="Notes and time off"><svg class="i" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18z"/></svg></button><button class="glass rnd" id="prev" aria-label="Previous day"><svg class="i" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button><button class="glass rnd" id="next" aria-label="Next day"><svg class="i" viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button></div>
 <h1 id="date"></h1><p class="soft sub"><span id="dt"></span><span id="sum" role="status">Loading…</span></p></header>
+<button class="glass" id="today" hidden><span id="tn"></span><small id="to"></small></button>
 <p class="glass" id="note" role="alert" hidden></p>
 <section class="glass" aria-label="To do"><div id="list"></div><div class="line" id="more"></div></section>
 <section class="glass"><h2>This week</h2><div id="bars"></div><div class="line" id="games" style="margin-top:14px"><span>Game days</span><button class="chip" data-g="1">Tue</button><button class="chip" data-g="3">Thu</button></div></section>
@@ -55,7 +62,15 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 </main>
 <section id="lib" hidden><div class="nav"><button class="glass rnd" id="back2" aria-label="Back to today"><svg class="i" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button><span class="gap"></span><button class="chip" id="pick">Pick one for me</button></div>
 <h1>Exercises to try</h1><p class="soft sub">Stuck? Swap one of these into today’s plan. Swap, don’t add extra.</p><div class="cats" id="cats"></div><p class="soft" id="about"></p><div id="ex"></div></section>
-<div id="menu" hidden><nav class="glass" id="sheet" role="dialog" aria-modal="true" aria-label="Menu"><button class="rnd" id="close" aria-label="Close menu"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="go" id="gotoday"><span class="tile"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Today</button><h2>Exercises to try</h2><div id="mcats"></div><button class="go" id="addw" hidden><span class="tile"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span>Add home screen widget</button></nav></div>
+<section id="notes" hidden><div class="nav"><button class="glass rnd" id="back3" aria-label="Back to today"><svg class="i" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button></div>
+<h1>Notes and time off</h1><p class="soft sub">Mark what you can’t do. Your list and weekly goals adjust.</p>
+<form class="glass" id="nform" novalidate><h2 id="nh">New note</h2><div class="line" id="pre"><button type="button" class="chip" data-p="prac">School break</button><button type="button" class="chip" data-p="lift,ball">Away</button><button type="button" class="chip" data-p="plyo,lift,ball,prac">Sick or hurt</button></div>
+<label>Note<textarea id="ntext" rows="2" maxlength="200" placeholder="Christmas break, back Jan 4"></textarea></label>
+<div class="two"><label>From<input type="date" id="nfrom"></label><label>To<input type="date" id="nto"></label></div>
+<div><label id="ol">What’s off? Leave blank for just a note.</label><div class="line" id="offs" role="group" aria-labelledby="ol" style="margin-top:8px"><button type="button" class="chip" data-o="prac">Practice and games</button><button type="button" class="chip" data-o="lift">Lifting</button><button type="button" class="chip" data-o="ball">Basketball</button><button type="button" class="chip" data-o="plyo">Plyos</button></div></div>
+<p id="nerr" role="alert"></p><div class="line"><button type="button" class="chip" id="ndel" hidden>Delete</button><button type="button" class="chip" id="ncan" hidden>Cancel</button><span></span><button class="chip" id="nsave">Save</button></div></form>
+<div id="nlist"></div></section>
+<div id="menu" hidden><nav class="glass" id="sheet" role="dialog" aria-modal="true" aria-label="Menu"><button class="rnd" id="close" aria-label="Close menu"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="go" id="gotoday"><span class="tile"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Today</button><button class="go" id="gonotes"><span class="tile"><svg class="i" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18z"/></svg></span>Notes and time off</button><h2>Exercises to try</h2><div id="mcats"></div><button class="go" id="addw" hidden><span class="tile"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span>Add home screen widget</button></nav></div>
 <script>{
 const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),dow=d=>(d.getDay()+6)%7,mon=d=>add(d,-dow(d));
@@ -64,6 +79,7 @@ const K=[['plyo','Plyos',4],['lift','Lifting',4],['ball','Basketball',6],['prac'
 const PLAN={'':['HL.HL..','LU.LU..','xxxx...'],'1':['L.HL.H.','U.LU.L.','x.xxx..'],'3':['HL..LH.','LU..UL.','xxx.x..'],'13':['L.L.HL.','U.U.LU.','x.x.x..']};
 const TXT={H:'Approach jumps 4×3, low box depth jumps 3×4, bounds 3×4 each leg',L:'Easy on the legs: pogo hops 3×15, snap-downs 3×5, skips 2×20 yd',lL:'Lower: trap bar deadlift 3×5, split squat 3×6, calf raise 3×10',lU:'Upper: pull-ups 3×6, bench 3×8, rows 3×8'};
 const F={shoot:'Shooting: 5 spots × 10, 20 free throws',step:'First step: jab-and-go 3×5 each side, 10 finishes each hand',def:'Defense: zig-zag slides ×4, closeouts 3×6'},FD=['shoot','step','def','shoot','step','def','shoot'];
+const OFF={prac:'practice and games',lift:'lifting',ball:'basketball',plyo:'plyos'};
 const STEPS=['Touch the rim','Hang with one hand','Hang with two hands','Dunk a tennis ball','Dunk a volleyball','One-hand dunk','Dunk off the dribble','Dunk in a game'];
 let today=new Date(),sel=add(today,0),docs={},dirty={},ready=false,col=null,busy={};
 const get=id=>(id in dirty?dirty[id]:docs[id])||{},day=d=>get('d-'+key(d)),wkOf=d=>get('w-'+key(mon(d)));
@@ -79,23 +95,32 @@ const ic=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`,IC={plyo:'<path d="M
 $('list').innerHTML=K.map(x=>`<button class="task" id="t-${x[0]}" data-k="${x[0]}"><span class="tile">${ic(IC[x[0]])}</span><span><b></b><small></small></span><span class="box"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></svg></span></button>`).join('');
 $('more').innerHTML='<span class="soft">Did extra?</span>'+K.map(x=>`<button class="chip" id="x-${x[0]}" data-k="${x[0]}">+ ${x[1]}</button>`).join('');
 $('bars').innerHTML=K.map(x=>`<div class="bar" id="b-${x[0]}"><div><span>${x[1]}</span><span></span></div><i></i></div>`).join('');
-function plan(){const w=wkOf(sel),g=[1,3].filter(i=>w['g'+i]),p=PLAN[g.join('')],i=dow(sel),d=day(sel),game=g.includes(i),r={};
- if(p[0][i]!=='.')r.plyo=TXT[d.legs==='sore'?'L':p[0][i]];if(p[1][i]!=='.')r.lift=TXT['l'+p[1][i]];
- if(i!==6)r.ball=game?'Light: 50 easy shots, 10 free throws':F[d.focus||FD[i]];if(game)r.prac='Counts as practice';else if(p[2][i]==='x')r.prac='With the team';return{r,game,w}}
+/*plan-rules: Plan.java mirrors these; android/test/plan_test.sh compares them*/
+const planned=(k,i,g)=>{const p=PLAN[g.join('')];return k==='ball'?i!==6:k==='prac'?g.includes(i)||p[2][i]==='x':p[k==='plyo'?0:1][i]!=='.'};
+const goalFor=(k,t,g,off)=>{let n=0;for(let i=0;i<7;i++)if(planned(k,i,g)&&!off[i])n++;return Math.min(t,n)};
+/*end*/
+// notes and time off: records b-<id> {from,to,off:[keys],note}; a deleted one is kept as {gone:true}
+const notes=()=>Object.entries({...docs,...dirty}).filter(([i,v])=>i.startsWith('b-')&&v&&v.from&&!v.gone).map(([id,v])=>({id,...v})).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:a.id<b.id?-1:1);
+const on_=d=>{const q=key(d);return notes().filter(n=>n.from<=q&&q<=n.to)},isOff=(k,d)=>on_(d).some(n=>(n.off||[]).includes(k));
+const games=()=>{const w=wkOf(sel);return[1,3].filter(i=>w['g'+i])},goal=(k,t)=>goalFor(k,t,games(),[0,1,2,3,4,5,6].map(i=>isOff(k,add(mon(sel),i))));
+function plan(){const g=games(),p=PLAN[g.join('')],i=dow(sel),d=day(sel),off=k=>isOff(k,sel),game=g.includes(i)&&!off('prac'),r={},has=k=>planned(k,i,g)&&!off(k);
+ if(has('plyo'))r.plyo=TXT[d.legs==='sore'?'L':p[0][i]];if(has('lift'))r.lift=TXT['l'+p[1][i]];
+ if(has('ball'))r.ball=game?'Light: 50 easy shots, 10 free throws':F[d.focus||FD[i]];if(has('prac'))r.prac=game?'Counts as practice':'With the team';return{r,game,w:wkOf(sel)}}
 function draw(){const{r,game,w}=plan(),d=day(sel),fut=key(sel)>key(today);let n=0,of=0;
  $('date').textContent=sel.toLocaleDateString('en-US',{weekday:'long'});$('dt').textContent=sel.toLocaleDateString('en-US',{month:'long',day:'numeric'})+' · ';
  for(const[k,name,t]of K){const todo=k in r,on=!!d[k],b=$('t-'+k);if(todo){of++;n+=on}
   b.hidden=!todo&&!on;b.disabled=!ready||fut;b.setAttribute('aria-pressed',on);b.querySelector('b').textContent=k==='prac'&&game?'Game':name;b.querySelector('small').textContent=r[k]||'Extra session';
-  $('x-'+k).hidden=todo||on;$('x-'+k).disabled=!ready||fut;
-  const c=count(k),e=$('b-'+k);e.querySelector('div').lastElementChild.textContent=c+' of '+t;e.querySelector('i').style.setProperty('--p',Math.min(100,c/t*100)+'%')}
- $('more').hidden=K.every(x=>$('x-'+x[0]).hidden);
- if(ready)$('sum').textContent=!of?'Rest day':fut?of+' to do':n===of?(game?'Game day, all done':'All done'):(game?'Game day, ':'')+n+' of '+of+' done';
+  $('x-'+k).hidden=todo||on||isOff(k,sel);$('x-'+k).disabled=!ready||fut;
+  const c=count(k),e=$('b-'+k),gl=goal(k,t);e.querySelector('div').lastElementChild.textContent=gl?c+' of '+gl:c?c+' done':'Off';e.querySelector('i').style.setProperty('--p',(gl?Math.min(100,c/gl*100):c?100:0)+'%')}
+ const tn=on_(sel);$('today').hidden=!tn.length;$('tn').textContent=tn.map(n=>n.note||'Time off').join(' · ');const os=K.filter(x=>isOff(x[0],sel)).map(x=>OFF[x[0]]);$('to').textContent=os.length?'Off: '+os.join(', '):'';drawNotes();
+ $('more').hidden=fut||K.every(x=>$('x-'+x[0]).hidden);$('list').parentElement.hidden=$('more').hidden&&K.every(x=>$('t-'+x[0]).hidden);
+ if(ready)$('sum').textContent=!of?(K.some(x=>isOff(x[0],sel))?'Time off':'Rest day'):fut?of+' to do':n===of?(game?'Game day, all done':'All done'):(game?'Game day, ':'')+n+' of '+of+' done';
  $('games').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',!!w['g'+b.dataset.g]);b.disabled=!ready});
  const s=climb(),q=s.filter(Boolean).length,x=s.indexOf(false);$('nx').textContent=x<0?'You dunked in a game':'Next: '+STEPS[x].toLowerCase();$('nn').textContent=q+' of '+STEPS.length;$('db').style.setProperty('--p',q/STEPS.length*100+'%');
  $('hit').hidden=x<0;$('hit').disabled=!ready;$('back').disabled=!ready||!q}
 function tap(e){const b=e.target.closest('[data-k]');if(!b||b.disabled)return;const k=b.dataset.k,on=!day(sel)[k],t=K.find(x=>x[0]===k)[2];
  put('d-'+key(sel),{...day(sel),[k]:on,...(k==='ball'&&on?{focus:day(sel).focus||FD[dow(sel)]}:{})});if(!on)return tone([260]);
- const all=Object.keys(plan().r).every(x=>day(sel)[x]);try{self.Native?Native.haptic():navigator.vibrate?.(all?[20,40,30]:15)}catch{}tone(all?[523,659,784,1047]:count(k)===t?[523,659,784]:[560])}
+ const all=Object.keys(plan().r).every(x=>day(sel)[x]);try{self.Native?Native.haptic():navigator.vibrate?.(all?[20,40,30]:15)}catch{}tone(all?[523,659,784,1047]:count(k)===goal(k,t)?[523,659,784]:[560])}
 $('list').onclick=$('more').onclick=tap;
 $('games').onclick=e=>{const g=e.target.dataset.g;if(g)put('w-'+key(mon(sel)),{...wkOf(sel),['g'+g]:!wkOf(sel)['g'+g]})};
 $('hit').onclick=()=>{put('climb',{...get('climb'),['s'+climb().indexOf(false)]:true});tone([440,554,659,880])};
@@ -155,24 +180,39 @@ upper:['Upper body and core','Arm swing, contact at the rim and a stronger grip 
 ['Hanging leg raises','3×10','No swinging. Curl your hips up at the top.','Bar',st],
 ['Pallof press','3×10 each side','Press the band out and don’t let it twist you.','Band or cable',st],
 ['Plate pinches','3×20 s','Pinch two plates, smooth side out. Helps you palm the ball.','Weight plates',st]]]};
+let edit=null,offs=new Set();
+const D_=q=>{const[y,m,d]=q.split('-').map(Number);return new Date(y,m-1,d)},sh=q=>D_(q).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const paint=()=>{$('nerr').textContent='';for(const b of $('offs').children)b.setAttribute('aria-pressed',offs.has(b.dataset.o))};
+function fill(n){edit=n?n.id:null;$('nh').textContent=n?'Edit note':'New note';$('ntext').value=n?n.note||'':'';$('nfrom').value=n?n.from:key(sel);$('nto').value=n?n.to:key(sel);offs=new Set(n?n.off:[]);$('ndel').hidden=$('ncan').hidden=!n;$('nerr').textContent='';paint()}
+function drawNotes(){const t=key(today),box=$('nlist'),a=notes().filter(n=>n.to>=t),old=notes().filter(n=>n.to<t).reverse();box.replaceChildren(...[...a,...old].map(n=>{const b=document.createElement('button'),h=document.createElement('b'),m=document.createElement('small');b.className='glass';b.dataset.n=n.id;h.textContent=n.note||'Time off';m.textContent=(n.from===n.to?sh(n.from):sh(n.from)+' – '+sh(n.to))+(n.to<t?' · Past':'')+((n.off||[]).length?' · Off: '+K.filter(x=>n.off.includes(x[0])).map(x=>OFF[x[0]]).join(', '):'');b.append(h,m);return b}))}
+$('offs').onclick=e=>{const o=e.target.dataset.o;if(o){offs.has(o)?offs.delete(o):offs.add(o);paint()}};
+$('pre').onclick=e=>{const p=e.target.dataset.p;if(p){offs=new Set(p.split(','));if(!$('ntext').value.trim()||[...$('pre').children].some(b=>b.textContent===$('ntext').value))$('ntext').value=e.target.textContent;paint()}};
+$('nfrom').onchange=()=>{if($('nto').value<$('nfrom').value)$('nto').value=$('nfrom').value};
+$('nform').onsubmit=e=>{e.preventDefault();const note=$('ntext').value.trim(),from=$('nfrom').value,to=$('nto').value,er=t=>{$('nerr').textContent=t};if(!ready)return er('Still loading. Try again in a second.');
+ if(!from||!to)return er('Pick both dates.');if(to<from)return er('“To” needs to be the same day or later.');if(!note&&!offs.size)return er('Write a note or tap what’s off.');
+ put(edit||'b-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{from,to,note,off:[...offs]});document.activeElement?.blur();tone([523,659]);sel=today>=D_(from)&&key(today)<=to?add(today,0):sel;show('main');draw()};
+$('ndel').onclick=()=>{put(edit,{gone:true});fill();tone([260])};$('ncan').onclick=()=>fill();
+$('nlist').onclick=e=>{const b=e.target.closest('[data-n]'),n=b&&notes().find(x=>x.id===b.dataset.n);if(n){fill(n);scrollTo(0,0)}};
 let cat='explosive';const L=Object.entries(LIB);
 $('mcats').innerHTML=L.map(([k,v])=>`<button class="go" data-c="${k}"><span class="tile">${ic(v[2])}</span>${v[0]}</button>`).join('');
 $('cats').innerHTML=L.map(([k,v])=>`<button class="chip" data-c="${k}">${v[0]}</button>`).join('');
 function lib(k){cat=k;$('about').textContent=LIB[k][1];$('ex').innerHTML=LIB[k][3].map(e=>`<article class="glass"><div class="r"><h3>${e[0]}</h3><span>${e[1]}</span></div><p>${e[2]}</p><small>${e[4]} · Needs: ${e[3].toLowerCase()}</small></article>`).join('');
  for(const b of $('cats').children){const on=b.dataset.c===k;b.setAttribute('aria-pressed',on);if(on)$('cats').scrollLeft=b.offsetLeft-$('cats').offsetLeft-16}}
 const M=document.querySelector('main');
-const view=(l)=>{menu(false);M.hidden=l;$('lib').hidden=!l;scrollTo(0,0)};
-function menu(on){if($('menu').hidden!==on)return;$('menu').hidden=!on;M.inert=$('lib').inert=on;(on?$('close'):$('open')).focus({preventScroll:true})}
+function show(v){menu(false);M.hidden=v!=='main';$('lib').hidden=v!=='lib';$('notes').hidden=v!=='notes';scrollTo(0,0)}
+const view=l=>show(l?'lib':'main');
+function menu(on){if($('menu').hidden!==on)return;$('menu').hidden=!on;M.inert=$('lib').inert=$('notes').inert=on;(on?$('close'):$('open')).focus({preventScroll:true})}
 $('open').onclick=()=>menu(true);$('close').onclick=()=>menu(false);$('menu').onclick=e=>{if(e.target===$('menu'))menu(false)};
 $('addw').onclick=()=>{menu(false);if(!Native.pinWidget())note('To add it: hold an empty spot on your home screen, tap Widgets, then Dunk.')};
-$('gotoday').onclick=()=>{sel=add(today,0);draw();view(false)};$('back2').onclick=()=>view(false);
+$('gotoday').onclick=()=>{sel=add(today,0);draw();view(false)};$('back2').onclick=$('back3').onclick=()=>view(false);$('addn').onclick=$('gonotes').onclick=()=>{fill();show('notes')};$('today').onclick=()=>{const n=on_(sel)[0];fill(n);show('notes')};
 $('mcats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){view(true);lib(b.dataset.c)}};$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(b)lib(b.dataset.c)};
 $('pick').onclick=()=>{const c=[...$('ex').children],old=c.findIndex(x=>x.classList.contains('hot'));let n=Math.floor(Math.random()*(c.length-(old>=0)));if(old>=0&&n>=old)n++;c.forEach((x,i)=>x.classList.toggle('hot',i===n));c[n].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});tone([523,659])};
 // phone back button: close the menu or library first; false lets the app close
-self.goBack=()=>{if(!$('menu').hidden){menu(false);return true}if(!$('lib').hidden){view(false);return true}return false};
+self.goBack=()=>{if(!$('menu').hidden){menu(false);return true}if(M.hidden){view(false);return true}return false};
 addEventListener('keydown',e=>{if(e.key==='Escape')goBack()});
 document.addEventListener('visibilitychange',()=>{const n=new Date();if(!document.hidden&&key(n)!==key(today)){today=n;sel=add(n,0);draw()}});
 draw();
+{const h=self.claude?.hot;h?.snapshot?.(()=>({nv:!$('notes').hidden,edit,t:$('ntext').value,f:$('nfrom').value,to:$('nto').value,o:[...offs]}));h?.ready?.(d=>{if(!d?.nv)return;fill();edit=d.edit;$('ntext').value=d.t;$('nfrom').value=d.f;$('nto').value=d.to;offs=new Set(d.o);$('ndel').hidden=$('ncan').hidden=!edit;$('nh').textContent=edit?'Edit note':'New note';paint();show('notes')})}
 (async()=>{const mem=()=>{ready=true;note('Not saving in this view. Open the page signed in to Claude to keep your progress.');draw()};
  // inside the Android app: saved on the phone
  if(self.Native){self.reloadDocs=()=>{try{docs=JSON.parse(Native.load());ready=true;note('')}catch{ready=false;note('Couldn’t read your saved sessions. Close the app and open it again.')}draw()};col={doc:id=>({set:async v=>{if(!Native.save(id,JSON.stringify(v)))throw 0}})};$('addw').hidden=false;return reloadDocs()}

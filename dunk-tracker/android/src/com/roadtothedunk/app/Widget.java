@@ -13,7 +13,9 @@ import android.widget.RemoteViews;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Iterator;
 import java.util.Locale;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -65,17 +67,23 @@ public class Widget extends AppWidgetProvider {
         int day = date.getDayOfWeek().getValue() - 1;
         LocalDate monday = date.minusDays(day);
         JSONObject week = record(all, "w-" + monday), today = record(all, "d-" + date);
-        boolean tue = week.optBoolean("g1"), thu = week.optBoolean("g3"), game = Plan.isGame(day, tue, thu);
+        boolean tue = week.optBoolean("g1"), thu = week.optBoolean("g3"), game = Plan.isGame(day, tue, thu) && !isOff(all, date, "prac");
+        String note = note(all, date);
 
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
         int n = 0, done = 0, total = 0, goal = 0;
         for (int k = 0; k < Plan.KEYS.length; k++) {
             String key = Plan.KEYS[k];
             int count = 0;
-            for (int d = 0; d < 7; d++) if (record(all, "d-" + monday.plusDays(d)).optBoolean(key)) count++;
-            total += Math.min(count, Plan.GOALS[k]);
-            goal += Plan.GOALS[k];
-            if (!Plan.planned(key, day, tue, thu)) continue;
+            boolean[] off = new boolean[7];
+            for (int d = 0; d < 7; d++) {
+                if (record(all, "d-" + monday.plusDays(d)).optBoolean(key)) count++;
+                off[d] = isOff(all, monday.plusDays(d), key);
+            }
+            int target = Plan.goal(k, tue, thu, off);
+            total += Math.min(count, target);
+            goal += target;
+            if (off[day] || !Plan.planned(key, day, tue, thu)) continue;
             boolean on = today.optBoolean(key);
             String name = Plan.name(key, game);
             if (on) done++;
@@ -92,12 +100,39 @@ public class Widget extends AppWidgetProvider {
         v.setViewVisibility(R.id.row0, n > 0 ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.rest, n == 0 ? View.VISIBLE : View.GONE);
         v.setTextViewText(R.id.day, date.format(DateTimeFormatter.ofPattern("EEEE", Locale.US)));
-        v.setTextViewText(R.id.sum, n == 0 ? "Rest day" : done == n ? "All done" : done + " of " + n + " done");
-        v.setTextViewText(R.id.wk, "This week " + total + " of " + goal);
-        v.setProgressBar(R.id.bar, goal, total, false);
+        v.setTextViewText(R.id.sum, n == 0 ? (note == null ? "Rest day" : "Time off") : done == n ? "All done" : done + " of " + n + " done");
+        v.setTextViewText(R.id.rest, note == null ? "Nothing today. Let your legs recover." : note);
+        v.setTextViewText(R.id.wk, (goal == 0 ? "Week off" : "This week " + total + " of " + goal) + (note == null || n == 0 ? "" : " · " + note));
+        v.setProgressBar(R.id.bar, Math.max(goal, 1), total, false);
         v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, 1, new Intent(c, MainActivity.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         return v;
+    }
+
+    private static boolean covers(JSONObject b, LocalDate d) {
+        return !b.optBoolean("gone") && !b.optString("from").isEmpty()
+                && b.optString("from").compareTo(d.toString()) <= 0 && b.optString("to").compareTo(d.toString()) >= 0;
+    }
+
+    private static boolean isOff(JSONObject all, LocalDate date, String key) {
+        for (Iterator<String> i = all.keys(); i.hasNext(); ) {
+            String id = i.next();
+            if (!id.startsWith("b-") || !covers(record(all, id), date)) continue;
+            JSONArray off = record(all, id).optJSONArray("off");
+            for (int n = 0; off != null && n < off.length(); n++) if (key.equals(off.optString(n))) return true;
+        }
+        return false;
+    }
+
+    /** The first note that covers the day, or null. */
+    private static String note(JSONObject all, LocalDate date) {
+        for (Iterator<String> i = all.keys(); i.hasNext(); ) {
+            String id = i.next();
+            if (!id.startsWith("b-") || !covers(record(all, id), date)) continue;
+            String text = record(all, id).optString("note");
+            return text.isEmpty() ? "Time off" : text;
+        }
+        return null;
     }
 
     private static JSONObject record(JSONObject all, String id) {
