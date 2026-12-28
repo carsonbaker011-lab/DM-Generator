@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#7fb4d6"><title>Skyglide controller</title><link rel="icon" href="assets/ui/icon.svg"><link rel="stylesheet" href="/src/pad.css"></head><body data-s="hello">
+<div id="hz"></div>
+<main id="hello"><h1>Skyglide</h1><p>Hold your phone sideways like a steering wheel.</p><button id="start">Start steering</button><form id="go"><div id="ask" hidden><label for="c">Code on the big screen</label><input id="c" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false"><button>Join</button></div></form></main>
+<main id="fly"><p id="link" aria-live="polite">Looking for the big screen</p><p id="where"></p><svg viewBox="0 0 200 40" aria-hidden="true"><path d="M8 20h66l12 10 14-6 14 6 12-10h66" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><button id="center">Recenter</button></main>
+<p id="msg" role="alert" hidden></p><script type="module" src="/src/pad.js"></script></body></html>

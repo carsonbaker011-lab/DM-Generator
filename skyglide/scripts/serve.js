@@ -1,0 +1,7 @@
+// Local server: game + phone relay on one port. `npm run dev`, or `npm run build && npm start`.
+import { createServer } from 'node:http'; import { createServer as vite } from 'vite'; import { attach } from '../api/ws.js';
+const port = +process.env.PORT || 5173, http = createServer();
+if (process.argv.includes('--prod')) { const { createReadStream, statSync } = await import('node:fs'), { join, extname, normalize } = await import('node:path'); const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' }, root = join(import.meta.dirname, '../dist');
+  http.on('request', (q, s) => { let p = normalize(decodeURIComponent(q.url.split('?')[0])); if (p === '/') p = '/index.html'; if (p === '/c') p = '/c.html'; const f = join(root, p); try { if (!f.startsWith(root) || !statSync(f).isFile()) throw 0; s.setHeader('content-type', T[extname(f)] || 'application/octet-stream'); createReadStream(f).pipe(s); } catch { s.statusCode = 404; s.end('Not found'); } });
+} else { const v = await vite({ root: new URL('..', import.meta.url).pathname, server: { middlewareMode: true, hmr: { server: http } }, appType: 'mpa' }); http.on('request', (q, s) => { if (/^\/c(\?|$)/.test(q.url)) q.url = q.url.replace('/c', '/c.html'); v.middlewares(q, s); }); }
+attach(http, r => r.url.startsWith('/api/ws')); http.listen(port, () => console.log('Skyglide on http://localhost:' + port));
