@@ -7,6 +7,7 @@ import android.view.HapticFeedbackConstants;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
@@ -32,6 +33,13 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView v, String url) {
                 sendCutout();
+            }
+
+            /** Android can kill the page to free memory; reopen it instead of crashing. Progress is already saved. */
+            @Override
+            public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                recreate();
+                return true;
             }
         });
         setContentView(web);
