@@ -2,45 +2,60 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Road to the dunk</title>
-<meta name="claude:search" content="A simple one-screen basketball training checklist. It shows the date, what to do today (plyos, lifting, basketball, practice or a game) with check marks, and progress bars for the week and for the next dunk milestone. Thick grainy frosted glass panels on black with soft chrome-like light curves; similar to a habit tracker or daily to-do list.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Outfit:wght@400;500;600&display=swap">
+<meta name="claude:search" content="A simple one-screen basketball training checklist. It shows the date, what to do today (plyos, lifting, basketball, practice or a game) with check marks, and progress bars for the week and for the next dunk milestone. A menu opens a library of plyometric and lifting exercises sorted by type. Clear liquid glass panels over a soft blurred steel-blue scene; similar to a habit tracker or daily to-do list.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:dark;--ink:#fff;--soft:#d6d6db;--track:#00000059;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .4 -.13'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root{color-scheme:dark;--ink:#fff;--soft:#e3ebf1;--blue:#1d4f86}
 *{box-sizing:border-box;min-width:0}
-html,body{min-height:100%}body{margin:0;background:#050506;color:var(--ink);font:16px/1.4 Outfit,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+html,body{min-height:100%}body{margin:0;background:#48667a;color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
 #bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-main{max-width:460px;margin:auto;display:grid;gap:22px;padding:calc(max(env(safe-area-inset-top,0px),var(--cut,0px)) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 28px)}
-h1,h2,p{margin:0}h1{font:400 25px/1.2 Michroma,Outfit,sans-serif}h2{font:400 14px/1.3 Michroma,Outfit,sans-serif}
-.glass{border-radius:34px;padding:16px 18px;background:var(--grain),linear-gradient(180deg,#d2d2da70,#84848c66 26%,#5c5c645e 62%,#7a7a8266);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
-box-shadow:inset 0 1px 1px #ffffffb8,inset 0 -1px 1px #ffffff6b,inset 0 0 0 1px #ffffff24,inset 0 0 20px #ffffff2b,0 7px 0 -1px #6d6d747a,0 8px 0 -1px #c9c9d166,0 22px 40px #000000b3}
+main,#lib{max-width:460px;margin:auto;padding:calc(max(env(safe-area-inset-top,0px),var(--cut,0px)) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 28px)}
+main{display:grid;gap:14px}
+h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.15;font-weight:500;letter-spacing:-.02em}h2{font-size:16px;font-weight:500}h3{font-size:16px;font-weight:600}
+.glass{border-radius:28px;padding:16px;background:linear-gradient(140deg,#ffffff3d,#ffffff14 38%,#ffffff0f 65%,#ffffff2b);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+box-shadow:inset 0 0 0 1px #ffffff52,inset 1.5px 1.5px 1px -.5px #ffffffd9,inset -1.5px -1.5px 1px -.5px #ffffff8c,inset 0 0 14px #ffffff1f,0 10px 26px #0c202e33}
 .soft{color:var(--soft)}[hidden]{display:none!important}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-button:disabled{cursor:default;opacity:.5}:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;padding:2px 8px}.top button{font-size:32px;line-height:1}.top p{margin-top:4px}
-.task{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;align-items:center;width:100%;text-align:left;padding:9px 0;transition:transform .15s}
-.task:active:enabled{transform:scale(.98)}.task:not([hidden])~.task{border-top:1px solid #ffffff2b}
-.task b{display:block;font-size:19px;font-weight:600;line-height:1.25}.task small{display:block;font-size:14px;color:var(--soft);line-height:1.3}
-.box{width:36px;height:36px;border-radius:50%;background:#0000004d;box-shadow:inset 0 2px 5px #000000a6,0 0 0 1.5px #ffffff8c;display:grid;place-items:center;transition:background .25s,box-shadow .25s}
-.box path{fill:none;stroke:#101013;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s .1s}
-[aria-pressed=true]>.box{background:#fff;box-shadow:0 0 18px #ffffff8c;animation:pop .4s}[aria-pressed=true]>.box path{stroke-dashoffset:0}@keyframes pop{40%{transform:scale(1.22)}}
+button:disabled{cursor:default;opacity:.55}:focus-visible{outline:2px solid #fff;outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+.nav{display:flex;gap:8px;align-items:center;margin-bottom:12px}.nav .gap{flex:1}
+.rnd{width:46px;height:46px;border-radius:50%;padding:0;display:grid;place-items:center;flex:none}
+.sub{font-size:16px;margin-top:4px}
+.task{display:grid;grid-template-columns:44px minmax(0,1fr) 34px;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 0;transition:transform .15s}
+.task:active:enabled{transform:scale(.98)}.task:not([hidden])~.task{border-top:1px solid #ffffff33}
+.task b{display:block;font-size:17px;font-weight:500;line-height:1.3}.task small{display:block;font-size:13px;color:var(--soft);line-height:1.35}
+.tile{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:#ffffff2e;box-shadow:inset 0 0 0 1px #ffffff3d}
+.box{width:34px;height:34px;border-radius:50%;background:#ffffff1f;box-shadow:inset 0 0 0 1.5px #ffffffa6;display:grid;place-items:center;transition:background .25s,box-shadow .25s}
+.box path{fill:none;stroke:var(--blue);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s .1s}
+[aria-pressed=true]>.box{background:#fff;box-shadow:0 0 16px #ffffff99;animation:pop .4s}[aria-pressed=true]>.box path{stroke-dashoffset:0}@keyframes pop{40%{transform:scale(1.22)}}
 .line{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.line>span{margin-right:auto}
-.chip{border-radius:22px;padding:0 16px;background:#0000004d;box-shadow:inset 0 0 0 1px #ffffff40;transition:background .25s}.chip[aria-pressed=true]{background:#fff;color:#101013}
+.chip{border-radius:22px;padding:0 16px;background:#ffffff24;box-shadow:inset 0 0 0 1px #ffffff52;transition:background .25s;white-space:nowrap}.chip[aria-pressed=true],#hit,#pick{background:#fffffff0;color:#173f6b;font-weight:500}
 #more{margin-top:6px}#bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
 .bar{margin-top:10px}.bar div{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
-.bar i{display:block;height:12px;border-radius:6px;background:var(--track);box-shadow:inset 0 1px 3px #000000b3,0 0 0 1px #ffffff26;overflow:hidden;margin-top:5px}.bar i::before{content:"";display:block;height:100%;width:var(--p,0%);border-radius:6px;background:linear-gradient(#fff,#c4c4cc);transition:width .8s cubic-bezier(.2,.9,.25,1)}
-#dunk .line{margin-top:12px}#hit{background:#fff;color:#101013;font-weight:500}
+.bar i{display:block;height:10px;border-radius:5px;background:#0d2a3d4d;box-shadow:inset 0 0 0 1px #ffffff2e;overflow:hidden;margin-top:6px}.bar i::before{content:"";display:block;height:100%;width:var(--p,0%);border-radius:5px;background:linear-gradient(90deg,#a9caff,#fff);transition:width .8s cubic-bezier(.2,.9,.25,1)}
+#dunk .line{margin-top:12px}
+#menu{position:fixed;inset:0;z-index:5;background:#0f273757;animation:in .18s}@keyframes in{from{opacity:0}}
+#sheet{position:absolute;left:10px;top:calc(max(env(safe-area-inset-top,0px),var(--cut,0px)) + 8px);width:min(300px,calc(100% - 20px));max-height:calc(100% - var(--cut,0px) - 24px);overflow-y:auto;background:linear-gradient(140deg,#6b8ba0cc,#46657ad9);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}
+#sheet h2{padding:14px 4px 4px;color:var(--soft);font-size:14px;font-weight:400}#sheet .go{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-size:17px;padding:5px 0;min-height:52px}
+.cats{display:flex;gap:8px;overflow-x:auto;margin:16px -16px;padding:2px 16px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}.cats .chip{flex:none}
+#ex{display:grid;gap:12px;margin-top:14px}#ex article{scroll-margin:120px}#ex .r{display:flex;justify-content:space-between;gap:12px;align-items:baseline}#ex .r span{font-weight:500;white-space:nowrap}
+#ex p{margin-top:4px}#ex small{display:block;margin-top:8px;font-size:13px;color:var(--soft)}
+#ex .hot{background:linear-gradient(140deg,#ffffff80,#ffffff3d);color:#0c2233}#ex .hot small{color:#0c2233}
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
 </style></head><body>
-<svg id="bg" viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="f1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter><filter id="f2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>
-<rect width="400" height="860" fill="#050506"/><g fill="none" stroke="#fff" stroke-linecap="round" filter="url(#f1)"><path d="M-60 250Q60 120 190 90T460 60" stroke-width="46" opacity=".34"/><path d="M430 300Q300 420 410 640" stroke-width="44" opacity=".3"/><path d="M-40 560Q120 640 90 900" stroke-width="54" opacity=".28"/><path d="M80 420Q230 360 330 480" stroke-width="40" opacity=".2"/></g>
-<g fill="none" stroke="#fff" stroke-linecap="round" filter="url(#f2)"><path d="M-20 330Q20 190 170 130" stroke-width="9" opacity=".6"/><path d="M405 330Q330 470 408 600" stroke-width="8" opacity=".55"/><path d="M-10 610Q90 690 70 870" stroke-width="8" opacity=".45"/><path d="M200 800Q300 760 420 790" stroke-width="7" opacity=".4"/></g></svg>
+<svg id="bg" viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#54788f"/><stop offset=".45" stop-color="#3f6075"/><stop offset=".72" stop-color="#4b6171"/><stop offset="1" stop-color="#6a7076"/></linearGradient><filter id="f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="26"/></filter></defs>
+<rect width="400" height="860" fill="url(#s)"/><g filter="url(#f)"><path d="M-40 -20H90V330H-40Z" fill="#a9c8da" opacity=".5"/><path d="M150 60H190V420H150Z" fill="#8fb3c8" opacity=".45"/><path d="M290 -30H440V250H290Z" fill="#9dbfd3" opacity=".45"/><ellipse cx="330" cy="330" rx="90" ry="60" fill="#23465a" opacity=".8"/><ellipse cx="60" cy="440" rx="120" ry="60" fill="#2c4d60" opacity=".75"/><path d="M-40 560Q200 520 440 590V640H-40Z" fill="#a4b4bf" opacity=".45"/><ellipse cx="320" cy="760" rx="130" ry="60" fill="#b3b6b8" opacity=".4"/><ellipse cx="40" cy="800" rx="110" ry="70" fill="#3f5361" opacity=".8"/></g></svg>
 <main>
-<header class="top glass"><button id="prev" aria-label="Previous day">‹</button><div><h1 id="date"></h1><p class="soft"><span id="dt"></span><span id="sum" role="status">Loading…</span></p></div><button id="next" aria-label="Next day">›</button></header>
+<header><div class="nav"><button class="glass rnd" id="open" aria-label="Menu" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg></button><span class="gap"></span><button class="glass rnd" id="prev" aria-label="Previous day"><svg class="i" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button><button class="glass rnd" id="next" aria-label="Next day"><svg class="i" viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button></div>
+<h1 id="date"></h1><p class="soft sub"><span id="dt"></span><span id="sum" role="status">Loading…</span></p></header>
 <p class="glass" id="note" role="alert" hidden></p>
 <section class="glass" aria-label="To do"><div id="list"></div><div class="line" id="more"></div></section>
 <section class="glass"><h2>This week</h2><div id="bars"></div><div class="line" id="games" style="margin-top:14px"><span>Game days</span><button class="chip" data-g="1">Tue</button><button class="chip" data-g="3">Thu</button></div></section>
 <section class="glass" id="dunk"><h2>Road to the dunk</h2><div class="bar"><div><span id="nx"></span><span id="nn"></span></div><i id="db"></i></div><div class="line"><button class="chip" id="back">Undo</button><span></span><button class="chip" id="hit">I did it</button></div></section>
 </main>
+<section id="lib" hidden><div class="nav"><button class="glass rnd" id="back2" aria-label="Back to today"><svg class="i" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button><span class="gap"></span><button class="chip" id="pick">Pick one for me</button></div>
+<h1>Exercises to try</h1><p class="soft sub">Stuck? Swap one of these into today’s plan. Swap, don’t add extra.</p><div class="cats" id="cats"></div><p class="soft" id="about"></p><div id="ex"></div></section>
+<div id="menu" hidden><nav class="glass" id="sheet" role="dialog" aria-modal="true" aria-label="Menu"><button class="rnd" id="close" aria-label="Close menu"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="go" id="gotoday"><span class="tile"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Today</button><h2>Exercises to try</h2><div id="mcats"></div></nav></div>
 <script>{
 const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),dow=d=>(d.getDay()+6)%7,mon=d=>add(d,-dow(d));
@@ -60,7 +75,8 @@ async function put(id,v){dirty[id]=v;draw();if(!col||busy[id])return;busy[id]=1;
 let ac;function tone(fs){try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.14,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.55)})}catch{}}
 const count=k=>{let n=0;for(let i=0;i<7;i++)if(day(add(mon(sel),i))[k])n++;return n};
 const climb=()=>{const c=get('climb');return STEPS.map((_,i)=>c['s'+i]??i<2)};
-$('list').innerHTML=K.map(x=>`<button class="task" id="t-${x[0]}" data-k="${x[0]}"><span class="box"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></svg></span><span><b></b><small></small></span></button>`).join('');
+const ic=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`,IC={plyo:'<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',lift:'<path d="M8 12h8M5 8v8M8 6v12M16 6v12M19 8v8M3 12h2M19 12h2"/>',ball:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17M6 6q4.500 6 0 12M18 6q-4.500 6 0 12"/>',prac:'<circle cx="9" cy="8.500" r="3"/><path d="M3.500 19q0-5 5.500-5t5.500 5M15.500 6a2.800 2.800 0 0 1 0 5.200M17 14.200q3.500.600 3.500 4.800"/>'};
+$('list').innerHTML=K.map(x=>`<button class="task" id="t-${x[0]}" data-k="${x[0]}"><span class="tile">${ic(IC[x[0]])}</span><span><b></b><small></small></span><span class="box"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></svg></span></button>`).join('');
 $('more').innerHTML='<span class="soft">Did extra?</span>'+K.map(x=>`<button class="chip" id="x-${x[0]}" data-k="${x[0]}">+ ${x[1]}</button>`).join('');
 $('bars').innerHTML=K.map(x=>`<div class="bar" id="b-${x[0]}"><div><span>${x[1]}</span><span></span></div><i></i></div>`).join('');
 function plan(){const w=wkOf(sel),g=[1,3].filter(i=>w['g'+i]),p=PLAN[g.join('')],i=dow(sel),d=day(sel),game=g.includes(i),r={};
@@ -85,6 +101,75 @@ $('games').onclick=e=>{const g=e.target.dataset.g;if(g)put('w-'+key(mon(sel)),{.
 $('hit').onclick=()=>{put('climb',{...get('climb'),['s'+climb().indexOf(false)]:true});tone([440,554,659,880])};
 $('back').onclick=()=>{put('climb',{...get('climb'),['s'+climb().lastIndexOf(true)]:false});tone([260])};
 $('prev').onclick=()=>{sel=add(sel,-1);draw()};$('next').onclick=()=>{sel=add(sel,1);draw()};
+// exercise library: [name, sets, how, needs, impact]
+const hi='High impact, fresh legs only',lo='Low impact',st='Strength';
+const LIB={
+explosive:['Explosive','Raw power off the floor. Every rep fast, 2 to 3 min rest.','<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',[
+['Trap bar jumps','4×4','Light, about a third of your max. Jump as high as you can and land soft.','Trap bar',hi],
+['Box jumps','4×4','Land in a quarter squat, not a deep one. Step down, never jump down.','Box',lo],
+['Hang power clean','4×3','Pull tall, then catch fast. Get a coach to teach you the first time.','Barbell',st],
+['Kettlebell swings','4×10','Snap the hips and let the bell float to chest height.','Kettlebell',st],
+['Broad jumps','4×3','Swing the arms hard and stick each landing for two seconds.','Nothing',hi],
+['Overhead med ball throws','4×5','Dip, then throw it up and behind you as high as you can.','Med ball',lo],
+['Push press','4×4','Short dip, then drive the bar with your legs.','Barbell',st]]],
+one:['One foot','For taking off one leg on a fast break or a layup line dunk.','<path d="M9 20l2-6-2-4 4-3 2 4 4 1M11 14l4 3v4"/><circle cx="14" cy="4" r="1.500"/>',[
+['One-foot approach jumps','5×2 each leg','Full speed run-up. Lower your hips on the second-last step, then go up, not out.','Hoop',hi],
+['Bounds','3×4 each leg','Long, floating strides. Drive the front knee up.','20 yards',hi],
+['Power skips','3×6 each leg','Skip for height. Opposite arm and knee punch up together.','Nothing',lo],
+['Single-leg hops','3×4 each leg','Hop forward and stick the last one. Stop if the knee caves in.','Nothing',hi],
+['Step-up jumps','3×5 each leg','Drive off a knee-high box and switch legs in the air.','Box',hi],
+['Second-last step drill','4×4 each leg','Walk into it: long step, quick step, jump. Builds your takeoff rhythm.','Nothing',lo]]],
+two:['Two foot','For power dunks and putbacks in traffic.','<path d="M8 20V9M16 20V9M4.500 12.500L8 9l3.500 3.500M12.500 12.500L16 9l3.500 3.500M6 4h12"/>',[
+['Two-foot approach jumps','5×2','Quick last two steps, plant hard, throw both arms up.','Hoop',hi],
+['Depth jumps','4×3','Step off a 12 to 18 in box and jump the instant you land.','Low box',hi],
+['Standing max jumps','4×3','Reach for the same spot each set and try to beat it.','Wall or hoop',hi],
+['Hurdle hops','4×4','Low hurdles, short ground contact, knees up.','Hurdles or cones',hi],
+['Squat jumps','4×4','Pause two seconds at the bottom, then explode with no bounce.','Nothing',hi],
+['Seated box jumps','4×3','Start sitting on a bench. Teaches you to fire from a dead stop.','Bench, box',lo]]],
+step:['First step','To blow by your man and slide with him on defense.','<path d="M4 12h15M13 6l6 6-6 6"/>',[
+['10-yard sprints','6×1','From a triple-threat stance. Walk back and rest a full minute.','10 yards',hi],
+['Falling starts','5×1','Lean until you have to catch yourself, then sprint 10 yards.','10 yards',lo],
+['Sled or band sprints','6×1','Heavy enough to slow you, light enough to keep your form. 10 yards.','Sled or band',lo],
+['Lateral bounds','3×5 each side','Push off sideways and stick the landing on one leg.','Nothing',hi],
+['Crossover starts','4×2 each side','Cross over and go for three hard steps with a live dribble.','Ball',lo],
+['Slide to sprint','4×2 each side','Three defensive slides, open the hips, sprint 10 yards.','10 yards',lo]]],
+strong:['Leg strength','The base your jump is built on. Leave two reps in the tank.','<path d="M8 12h8M5 8v8M8 6v12M16 6v12M19 8v8"/>',[
+['Trap bar deadlift','4×5','Push the floor away. Back flat the whole way.','Trap bar',st],
+['Back squat','4×5','As deep as you can with your heels down and chest up.','Barbell, rack',st],
+['Bulgarian split squat','3×6 each leg','Back foot on a bench. Front heel stays down.','Dumbbells',st],
+['Romanian deadlift','3×8','Push the hips back until your hamstrings stretch.','Barbell or dumbbells',st],
+['Hip thrust','3×8','Pause one second at the top and squeeze.','Bench, barbell',st],
+['Weighted step-ups','3×6 each leg','Knee-high box. Don’t push off the back foot.','Box, dumbbells',st]]],
+knee:['Knees and ankles','Keeps you healthy and makes you springy. Good for sore days and game weeks.','<path d="M9 3v7l-2 5v6M15 3v7l1 4 4 3v2h-8"/>',[
+['Pogo hops','3×15','Stiff ankles, tiny quick bounces, legs nearly straight.','Nothing',lo],
+['Snap-downs','3×5','Drop fast from tiptoes into a landing and freeze.','Nothing',lo],
+['Single-leg calf raise','3×10 each leg','Off a step. Two seconds up, three seconds down.','Step',st],
+['Tib raises','3×15','Back against a wall, lift your toes toward your shins.','Wall',st],
+['Wall sit hold','4×40 s','Thighs near parallel. Steady load with no pounding.','Wall',st],
+['Nordic curls','3×5','Lower as slowly as you can. Catch yourself with your hands.','Partner or anchor',st],
+['Copenhagen plank','3×20 s each side','Top leg on a bench. Protects your groin for slides.','Bench',st]]],
+upper:['Upper body and core','Arm swing, contact at the rim and a stronger grip on the ball.','<path d="M4 6h16M8 6v5a4 4 0 0 0 8 0V6M12 15v6"/>',[
+['Pull-ups','4×6','Full hang to chin over the bar. Add weight when 6 is easy.','Bar',st],
+['Bench press','3×6','Lower under control, press fast.','Bench, barbell',st],
+['Dumbbell rows','3×8 each side','Pull to your hip, not your shoulder.','Dumbbell',st],
+['Hanging leg raises','3×10','No swinging. Curl your hips up at the top.','Bar',st],
+['Pallof press','3×10 each side','Press the band out and don’t let it twist you.','Band or cable',st],
+['Plate pinches','3×20 s','Pinch two plates, smooth side out. Helps you palm the ball.','Weight plates',st]]]};
+let cat='explosive';const L=Object.entries(LIB);
+$('mcats').innerHTML=L.map(([k,v])=>`<button class="go" data-c="${k}"><span class="tile">${ic(v[2])}</span>${v[0]}</button>`).join('');
+$('cats').innerHTML=L.map(([k,v])=>`<button class="chip" data-c="${k}">${v[0]}</button>`).join('');
+function lib(k){cat=k;$('about').textContent=LIB[k][1];$('ex').innerHTML=LIB[k][3].map(e=>`<article class="glass"><div class="r"><h3>${e[0]}</h3><span>${e[1]}</span></div><p>${e[2]}</p><small>${e[4]} · Needs: ${e[3].toLowerCase()}</small></article>`).join('');
+ for(const b of $('cats').children){const on=b.dataset.c===k;b.setAttribute('aria-pressed',on);if(on)$('cats').scrollLeft=b.offsetLeft-$('cats').offsetLeft-16}}
+const M=document.querySelector('main');
+const view=(l)=>{menu(false);M.hidden=l;$('lib').hidden=!l;scrollTo(0,0)};
+function menu(on){if($('menu').hidden!==on)return;$('menu').hidden=!on;M.inert=$('lib').inert=on;(on?$('close'):$('open')).focus({preventScroll:true})}
+$('open').onclick=()=>menu(true);$('close').onclick=()=>menu(false);$('menu').onclick=e=>{if(e.target===$('menu'))menu(false)};
+$('gotoday').onclick=()=>{sel=add(today,0);draw();view(false)};$('back2').onclick=()=>view(false);
+$('mcats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){view(true);lib(b.dataset.c)}};$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(b)lib(b.dataset.c)};
+$('pick').onclick=()=>{const c=[...$('ex').children],old=c.findIndex(x=>x.classList.contains('hot'));let n=Math.floor(Math.random()*(c.length-(old>=0)));if(old>=0&&n>=old)n++;c.forEach((x,i)=>x.classList.toggle('hot',i===n));c[n].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});tone([523,659])};
+// phone back button: close the menu or library first; false lets the app close
+self.goBack=()=>{if(!$('menu').hidden){menu(false);return true}if(!$('lib').hidden){view(false);return true}return false};
+addEventListener('keydown',e=>{if(e.key==='Escape')goBack()});
 document.addEventListener('visibilitychange',()=>{const n=new Date();if(!document.hidden&&key(n)!==key(today)){today=n;sel=add(n,0);draw()}});
 draw();
 (async()=>{const mem=()=>{ready=true;note('Not saving in this view. Open the page signed in to Claude to keep your progress.');draw()};

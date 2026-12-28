@@ -22,7 +22,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         prefs = getSharedPreferences("dunk", MODE_PRIVATE);
         web = new WebView(this);
-        web.setBackgroundColor(0xFF050506);
+        web.setBackgroundColor(0xFF48667A);
         web.setVerticalScrollBarEnabled(false);
         web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
         web.getSettings().setJavaScriptEnabled(true);
@@ -69,6 +69,14 @@ public class MainActivity extends Activity {
     public void onWindowFocusChanged(boolean focus) {
         super.onWindowFocusChanged(focus);
         if (focus) hideBars();
+    }
+
+    /** Back closes the menu or exercise library first, then leaves the app. */
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("!!(window.goBack&&goBack())", handled -> {
+            if (!"true".equals(handled)) moveTaskToBack(true);
+        });
     }
 
     @Override

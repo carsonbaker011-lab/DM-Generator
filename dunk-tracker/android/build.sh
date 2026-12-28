@@ -9,7 +9,7 @@ cp fonts/*.ttf build/assets/
 python3 - <<'PY'
 import re
 s=open('../index.html').read()
-s,n=re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>',"<style>@font-face{font-family:Michroma;src:url(Michroma-400.ttf)}"+"".join(f"@font-face{{font-family:Outfit;font-weight:{w};src:url(Outfit-{w}.ttf)}}" for w in (400,500,600))+"</style>",s)
+s,n=re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>',"<style>"+"".join(f"@font-face{{font-family:Inter;font-weight:{w};src:url(Inter-{w}.ttf)}}" for w in (400,500,600))+"</style>",s)
 assert n==1
 open('build/assets/index.html','w').write(s)
 PY
