@@ -1,7 +1,8 @@
 package com.roadtothedunk.app;
 
 import android.app.Activity;
-import android.content.SharedPreferences;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.os.Bundle;
 import android.view.HapticFeedbackConstants;
 import android.view.WindowInsets;
@@ -14,13 +15,11 @@ import android.webkit.WebViewClient;
 /** Full-screen shell around the bundled page. No internet permission: everything stays on the phone. */
 public class MainActivity extends Activity {
     private WebView web;
-    private SharedPreferences prefs;
     private int cutPx;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        prefs = getSharedPreferences("dunk", MODE_PRIVATE);
         web = new WebView(this);
         web.setBackgroundColor(0xFF48667A);
         web.setVerticalScrollBarEnabled(false);
@@ -83,6 +82,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        web.evaluateJavascript("window.reloadDocs&&reloadDocs()", null); // the widget may have changed them
     }
 
     @Override
@@ -100,12 +100,22 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface
         public String load() {
-            return prefs.getString("docs", "{}");
+            return Store.load(MainActivity.this);
         }
 
         @JavascriptInterface
-        public boolean save(String json) {
-            return prefs.edit().putString("docs", json).commit();
+        public boolean save(String id, String json) {
+            boolean ok = Store.save(MainActivity.this, id, json);
+            Widget.refresh(MainActivity.this);
+            return ok;
+        }
+
+        /** Asks the home screen to add the widget. False if it can't, so the page can explain the manual way. */
+        @JavascriptInterface
+        public boolean pinWidget() {
+            AppWidgetManager m = getSystemService(AppWidgetManager.class);
+            return m.isRequestPinAppWidgetSupported()
+                    && m.requestPinAppWidget(new ComponentName(MainActivity.this, Widget.class), null, null);
         }
 
         @JavascriptInterface

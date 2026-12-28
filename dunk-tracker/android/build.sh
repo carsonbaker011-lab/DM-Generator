@@ -14,8 +14,8 @@ assert n==1
 open('build/assets/index.html','w').write(s)
 PY
 "$BT/aapt2" compile --dir res -o build/res.zip
-"$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml -A build/assets build/res.zip
-javac -Xlint:-options -source 11 -target 11 -classpath "$JAR" -d build/classes $(find src -name '*.java')
+"$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml -A build/assets --java build/gen build/res.zip
+javac -Xlint:-options -source 11 -target 11 -classpath "$JAR" -d build/classes $(find src build/gen ${EXTRA_SRC:-} -name '*.java')
 "$BT/d8" --release --min-api 30 --lib "$JAR" --output build $(find build/classes -name '*.class')
 (cd build && zip -q base.apk classes.dex)
 "$BT/zipalign" -f 4 build/base.apk build/aligned.apk

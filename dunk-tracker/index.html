@@ -55,7 +55,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 </main>
 <section id="lib" hidden><div class="nav"><button class="glass rnd" id="back2" aria-label="Back to today"><svg class="i" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button><span class="gap"></span><button class="chip" id="pick">Pick one for me</button></div>
 <h1>Exercises to try</h1><p class="soft sub">Stuck? Swap one of these into today’s plan. Swap, don’t add extra.</p><div class="cats" id="cats"></div><p class="soft" id="about"></p><div id="ex"></div></section>
-<div id="menu" hidden><nav class="glass" id="sheet" role="dialog" aria-modal="true" aria-label="Menu"><button class="rnd" id="close" aria-label="Close menu"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="go" id="gotoday"><span class="tile"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Today</button><h2>Exercises to try</h2><div id="mcats"></div></nav></div>
+<div id="menu" hidden><nav class="glass" id="sheet" role="dialog" aria-modal="true" aria-label="Menu"><button class="rnd" id="close" aria-label="Close menu"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="go" id="gotoday"><span class="tile"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Today</button><h2>Exercises to try</h2><div id="mcats"></div><button class="go" id="addw" hidden><span class="tile"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span>Add home screen widget</button></nav></div>
 <script>{
 const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),dow=d=>(d.getDay()+6)%7,mon=d=>add(d,-dow(d));
@@ -164,6 +164,7 @@ const M=document.querySelector('main');
 const view=(l)=>{menu(false);M.hidden=l;$('lib').hidden=!l;scrollTo(0,0)};
 function menu(on){if($('menu').hidden!==on)return;$('menu').hidden=!on;M.inert=$('lib').inert=on;(on?$('close'):$('open')).focus({preventScroll:true})}
 $('open').onclick=()=>menu(true);$('close').onclick=()=>menu(false);$('menu').onclick=e=>{if(e.target===$('menu'))menu(false)};
+$('addw').onclick=()=>{menu(false);if(!Native.pinWidget())note('To add it: hold an empty spot on your home screen, tap Widgets, then Dunk.')};
 $('gotoday').onclick=()=>{sel=add(today,0);draw();view(false)};$('back2').onclick=()=>view(false);
 $('mcats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){view(true);lib(b.dataset.c)}};$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(b)lib(b.dataset.c)};
 $('pick').onclick=()=>{const c=[...$('ex').children],old=c.findIndex(x=>x.classList.contains('hot'));let n=Math.floor(Math.random()*(c.length-(old>=0)));if(old>=0&&n>=old)n++;c.forEach((x,i)=>x.classList.toggle('hot',i===n));c[n].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});tone([523,659])};
@@ -174,7 +175,7 @@ document.addEventListener('visibilitychange',()=>{const n=new Date();if(!documen
 draw();
 (async()=>{const mem=()=>{ready=true;note('Not saving in this view. Open the page signed in to Claude to keep your progress.');draw()};
  // inside the Android app: saved on the phone
- if(self.Native){try{docs=JSON.parse(Native.load())}catch{docs={}}col={doc:id=>({set:async v=>{if(!Native.save(JSON.stringify({...docs,[id]:v})))throw 0}})};ready=true;return draw()}
+ if(self.Native){self.reloadDocs=()=>{try{docs=JSON.parse(Native.load());ready=true;note('')}catch{ready=false;note('Couldn’t read your saved sessions. Close the app and open it again.')}draw()};col={doc:id=>({set:async v=>{if(!Native.save(id,JSON.stringify(v)))throw 0}})};$('addw').hidden=false;return reloadDocs()}
  if(!self.claude?.use)return mem();
  const slow=setTimeout(()=>note('Can’t reach your saved sessions yet. Still trying.'),10000);
  try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=db&&user&&await user.id();if(!id){clearTimeout(slow);return mem()}
