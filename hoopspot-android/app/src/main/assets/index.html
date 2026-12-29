@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>HoopSpot</title>
+<link rel="stylesheet" href="leaflet.css">
+<style>
+  :root { --ink:#14213d; --cream:#fff6ea; --ball:#f07f2e; --seam:#2b1a12; --muted:#5d6577; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body,#map { height:100%; margin:0; }
+  body,button,input { font-family:sans-serif; font-size:16px; color:var(--ink); }
+  #map { background:#dfe5ea; }
+  .panel { position:fixed; left:12px; right:12px; z-index:1000; background:var(--cream);
+    border-radius:18px; box-shadow:0 4px 18px rgba(20,33,61,.25); }
+  #top { top:12px; overflow:hidden; }
+  #top form { display:flex; }
+  #q { flex:1; min-width:0; height:52px; border:0; background:none; padding:0 18px; outline:none; }
+  #q::placeholder { color:var(--muted); }
+  #go { height:52px; padding:0 18px; border:0; background:none; font-weight:700; color:#a8480f; }
+  #results { max-height:40vh; overflow:auto; }
+  #results button,#results p { display:block; width:100%; margin:0; padding:13px 18px; border:0;
+    border-top:1px solid #eadcc8; background:none; text-align:left; font-size:14px; line-height:1.35; }
+  #bottom { bottom:26px; padding:16px; }
+  #status { font-weight:700; font-size:18px; }
+  #coords { margin:3px 0 14px; color:var(--muted); font-size:14px; font-variant-numeric:tabular-nums; }
+  .row { display:flex; gap:10px; }
+  .row button { flex:1; height:52px; border-radius:14px; border:0; font-weight:700; }
+  #start { background:var(--ball); color:var(--seam); }
+  #stop { background:var(--ink); color:#fff; }
+  button:active { opacity:.75; }
+  [hidden] { display:none !important; }
+  .live .ball { filter:drop-shadow(0 0 7px var(--ball)); }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="top" class="panel">
+  <form id="search">
+    <input id="q" type="search" placeholder="Search a place" aria-label="Search a place" autocomplete="off">
+    <button id="go">Search</button>
+  </form>
+  <div id="results"></div>
+</div>
+<div id="bottom" class="panel">
+  <div id="status" role="status">Real location</div>
+  <div id="coords">Tap the map to pick a spot</div>
+  <div class="row">
+    <button id="stop" hidden>Stop</button>
+    <button id="start" hidden>Start here</button>
+  </div>
+</div>
+<script src="leaflet.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const BALL = `<svg class="ball" viewBox="24 24 60 60" width="40" height="40">
+  <circle cx="54" cy="54" r="28" fill="#f07f2e"/>
+  <path fill="none" stroke="#2b1a12" stroke-width="2.6" d="M54,26 V82 M26,54 H82 M34.2,34.2 A28,28 0 0 1 34.2,73.8 M73.8,34.2 A28,28 0 0 0 73.8,73.8 M54,26 a28,28 0 1,0 0.01,0 Z"/></svg>`;
+
+let state = JSON.parse(Native.state());
+let pin = null, marker = null;
+
+const map = L.map('map', { zoomControl: false, minZoom: 2 });
+map.attributionControl.setPrefix(false);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+}).addTo(map);
+
+function setPin(latlng) {
+  const p = L.latLng(latlng).wrap();
+  pin = { lat: Math.max(-85, Math.min(85, p.lat)), lng: p.lng };
+  if (!marker) {
+    marker = L.marker(pin, { draggable: true, icon: L.divIcon({ html: BALL, className: '', iconSize: [40, 40] }) }).addTo(map);
+    marker.on('dragend', () => setPin(marker.getLatLng()));
+  }
+  marker.setLatLng(pin);
+  render();
+}
+
+function render() {
+  const moved = pin && state.running && (Math.abs(pin.lat - state.lat) > 1e-9 || Math.abs(pin.lng - state.lng) > 1e-9);
+  $('status').textContent = state.running ? 'Holding your spot' : 'Real location';
+  $('coords').textContent = pin ? `${pin.lat.toFixed(5)}, ${pin.lng.toFixed(5)}` : 'Tap the map to pick a spot';
+  $('start').hidden = !pin || (state.running && !moved);
+  $('start').textContent = state.running ? 'Move here' : 'Start here';
+  $('stop').hidden = !state.running;
+  document.body.classList.toggle('live', state.running && !moved);
+}
+
+map.on('click', e => { $('q').blur(); $('results').replaceChildren(); setPin(e.latlng); });
+$('start').onclick = () => Native.start(pin.lat, pin.lng);
+$('stop').onclick = () => Native.stop();
+
+function message(text) {
+  const p = document.createElement('p');
+  p.textContent = text;
+  $('results').replaceChildren(p);
+}
+
+let searchId = 0;
+$('search').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('q').value.trim();
+  if (!q) return;
+  const id = ++searchId;
+  $('q').blur();
+  message('Searching…');
+  try {
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=' + encodeURIComponent(q));
+    if (!r.ok) throw new Error(r.status);
+    const places = await r.json();
+    if (id !== searchId) return;
+    if (!places.length) return message('No places found. Try adding a city or country.');
+    $('results').replaceChildren(...places.map(p => {
+      const b = document.createElement('button');
+      b.textContent = p.display_name;
+      b.onclick = () => {
+        $('results').replaceChildren();
+        const at = [Number(p.lat), Number(p.lon)];
+        setPin(at);
+        map.setView(at, 16);
+      };
+      return b;
+    }));
+  } catch (err) {
+    if (id === searchId) message('Search failed. Check your connection, or tap the map instead.');
+  }
+};
+
+if (state.lat !== undefined) { map.setView([state.lat, state.lng], 15); setPin([state.lat, state.lng]); }
+else map.setView([39.5, -98.35], 4);
+render();
+
+// The service can also be stopped from its notification, so keep asking.
+setInterval(() => { state = JSON.parse(Native.state()); render(); }, 700);
+</script>
+</body>
+</html>
