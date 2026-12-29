@@ -45,3 +45,4 @@ One per week, folder `long/<slug>/`. One continuous story with new scenes, not S
 - One big face with a clear emotion, one object, 2-3 words that add to the title instead of repeating it. `big(..., {max})` keeps text inside the frame. Keep the bottom right clear for the time badge.
 - It must read at 168x94 and in greyscale, and must show something that is really in the video.
 - Brows: a negative tilt looks worried, a positive tilt looks angry.
+- **Owner's favourite so far: `c_who` ("WHO WROTE IT?")** in `long/seven-paradoxes/thumbs.js`. What it does: two characters in conflict, one object between them, yellow/purple split, a short question. Lead with that kind of idea, but change the characters, object, question and layout each week. It is the chosen thumbnail for "7 Paradoxes That Break Your Brain", so the fight over the book must be a main thread of that video.
