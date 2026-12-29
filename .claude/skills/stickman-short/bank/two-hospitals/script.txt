@@ -1,0 +1,7 @@
+You need a hospital, right now. And the numbers are about to trick you.
+Hospital A saves eighty-two percent of its patients. Hospital B saves ninety. Easy. Go to B!
+Wait. Split the patients up. For small injuries, A saves ninety-eight percent, and B saves ninety-five. A wins. For serious ones, A saves eighty percent, and B saves only fifty. A wins again!
+So A is better at everything. And it still looks worse. How?
+Because A is so good, it gets the hard cases. Nine out of ten people there are in serious trouble. At B, nine out of ten just need a bandage. So B's score looks amazing.
+It's called Simpson's paradox, after Edward Simpson, who wrote about it in nineteen fifty-one. Mix two groups together, and the winner can flip.
+So before you trust a big number, ask what's hiding inside it. You never know when...
