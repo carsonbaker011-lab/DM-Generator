@@ -34,3 +34,14 @@ YouTube does not monetise channels whose videos feel interchangeable. Change the
 - **Posting:** Buffer `upload_asset` (file), PUT the bytes, then `create_post` on the Stuff Explained channel: automatic, addToQueue, type short, category 27, public, madeForKids false. The free plan holds 10 posts.
 - **Do not post** a video with unreadable text, a wrong fact, sound out of sync, or shots reused from another video. Skipping a slot is better.
 - **Licence:** only voice recorded while the ElevenLabs paid plan is active may be used on a monetised channel. Free-plan audio may not.
+
+## Weekly long video (6-8 min, landscape)
+One per week, folder `long/<slug>/`. One continuous story with new scenes, not Shorts joined together. Record it in chapters. `stick.js` is laid out for vertical, so add a 1920x1080 stage before the first one. Buffer: type regularVideo, up to 15 min and 100 MB.
+
+**Thumbnails (the owner wants yellow and wants them very good):** write `long/<slug>/thumbs.js` with 3 different concepts, run `node kit/thumb.js long/<slug> OUTDIR`, and look at `check.png`. Buffer's YouTube post has no thumbnail field, so send the JPGs to the owner to add in YouTube Studio.
+- Yellow `#FFD60A` works through brightness contrast: black 13:1, navy 11:1, purple 6.6:1 and blue 5:1 are strong. Red 3.4:1 is for big shapes only. Never put white (1.4), orange (1.8) or pink (1.3) straight on yellow: use a black outline or a white disc with a black edge.
+- Purple and blue sit opposite yellow, so use one of them as the second colour. Yellow plus one partner plus black and white, then at most one small red accent.
+- Yellow should own the subject or the background, not both equally everywhere. Rotate the layout (yellow field, yellow glow on navy, yellow/purple split) so the channel page does not look templated.
+- One big face with a clear emotion, one object, 2-3 words that add to the title instead of repeating it. `big(..., {max})` keeps text inside the frame. Keep the bottom right clear for the time badge.
+- It must read at 168x94 and in greyscale, and must show something that is really in the video.
+- Brows: a negative tilt looks worried, a positive tilt looks angry.
