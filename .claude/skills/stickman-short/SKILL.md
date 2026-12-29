@@ -28,10 +28,11 @@ YouTube does not monetise channels whose videos feel interchangeable. Change the
 7. Look at frames from the finished file.
 
 ## The bank and the nightly run
-`bank/<slug>/` holds recorded videos waiting to be animated: `script.txt`, `vo.mp3`, `words.json`, and `meta.json` (title, title-bar text, `status`). To make one, write `bank/<slug>/scenes.js` and follow steps 5-7. Set `status` to `queued` with the Buffer post id once it is in the queue, then commit and push.
+`bank/<slug>/` holds recorded videos waiting to be animated: `script.txt`, `vo.mp3`, `words.json`, and `meta.json` (title, title-bar text, `status`). To make one, write `bank/<slug>/scenes.js` and follow steps 5-7. Set `status` to `queued` with the YouTube video id (or Buffer post id) once it is scheduled, then commit and push.
 
 - **New recordings:** save `script.txt` and `meta.json` first, generate one take per script on one ElevenLabs flow, read the run status once it is done, then `python3 kit/fetch_vo.py STATUS.json` and `words.py` on each (4 at a time at most). CHECK lines that are only numbers or names are normal; whole missing phrases are not.
-- **Posting:** Buffer `upload_asset` (file), PUT the bytes, then `create_post` on the Stuff Explained channel: automatic, addToQueue, type short, category 27, public, madeForKids false. The free plan holds 10 posts.
+- **Posting straight to YouTube (preferred once `python3 kit/youtube.py check` works):** render, write title and description to `meta.json`, then `kit/youtube.py upload FILE META --at TIME`. It checks the channel and refuses repeats. Never print the `YT_*` codes. Do not also queue the same video in Buffer.
+- **Posting with Buffer (backup):** `upload_asset` (file), PUT the bytes, then `create_post` on the Stuff Explained channel: automatic, addToQueue, type short, category 27, public, madeForKids false. The free plan holds 10 posts.
 - **Do not post** a video with unreadable text, a wrong fact, sound out of sync, or shots reused from another video. Skipping a slot is better.
 - **Licence:** only voice recorded while the ElevenLabs paid plan is active may be used on a monetised channel. Free-plan audio may not.
 
