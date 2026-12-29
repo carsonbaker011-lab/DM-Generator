@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.service.dreams.DreamService
@@ -65,7 +66,7 @@ open class PreviewActivity : Activity() {
     override fun onStart() { super.onStart(); view.start(); Always.showing = true }
     override fun onStop() {
         Always.showing = false
-        Always.lastShown = SystemClock.elapsedRealtime()
+        if (!getSystemService(PowerManager::class.java).isInteractive) Always.turnedOff = true
         view.stop()
         super.onStop()
     }

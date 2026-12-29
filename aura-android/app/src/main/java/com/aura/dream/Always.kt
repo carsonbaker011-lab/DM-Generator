@@ -15,7 +15,6 @@ import android.os.BatteryManager
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
-import android.os.SystemClock
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 
@@ -29,10 +28,10 @@ object Always {
     /** Android only lets an app open itself from the background with the "display over other apps" permission. */
     fun ready(c: Context) = wanted(c) && Settings.canDrawOverlays(c)
 
-    // Set by the display, so pressing power while Aura is up really turns the screen off.
-    @Volatile var showing = false
-    @Volatile var lastShown = -10_000L
-    fun justShown() = showing || SystemClock.elapsedRealtime() - lastShown < 1500
+    // Pressing power while Aura is up must really turn the screen off. The screen-off broadcast can arrive
+    // before or after the display stops, so the display also notes that it was up at that moment.
+    var showing = false
+    var turnedOff = false // cleared when the screen comes back on
 }
 
 /** Calls back when something covers the front of the phone, such as a pocket or a table. */
@@ -52,27 +51,30 @@ class MediaAccess : NotificationListenerService() {
     private var registered = false
     private var cover: Cover? = null
 
-    private val screenOff = object : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) { if (shouldShow()) showUnlessCovered() }
+    private val screen = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            if (i.action == Intent.ACTION_SCREEN_ON) Always.turnedOff = false
+            else if (shouldShow()) showUnlessCovered()
+        }
     }
 
     override fun onListenerConnected() {
         if (registered) return
         registered = true
-        registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF))
+        registerReceiver(screen, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) })
     }
 
     override fun onListenerDisconnected() = release()
     override fun onDestroy() { release(); super.onDestroy() }
 
     private fun release() {
-        if (registered) unregisterReceiver(screenOff)
+        if (registered) unregisterReceiver(screen)
         registered = false
         cover?.stop()
         main.removeCallbacksAndMessages(null)
     }
 
-    private fun shouldShow() = Always.ready(this) && !Always.justShown() && batteryOk() && spotifyPlaying()
+    private fun shouldShow() = Always.ready(this) && !Always.showing && !Always.turnedOff && batteryOk() && spotifyPlaying()
 
     private fun batteryOk(): Boolean {
         val b = getSystemService(BatteryManager::class.java)
@@ -97,7 +99,9 @@ class MediaAccess : NotificationListenerService() {
             done = true
             cover?.stop()
             main.removeCallbacksAndMessages(null)
-            if (!covered) startActivity(Intent(this, AlwaysActivity::class.java)
+            // The user may have woken the phone or paused in the meantime.
+            val awake = getSystemService(PowerManager::class.java).isInteractive
+            if (!covered && !awake && shouldShow()) startActivity(Intent(this, AlwaysActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
         }
         val sensing = Cover(this, ::decide).also { cover = it }.start()
