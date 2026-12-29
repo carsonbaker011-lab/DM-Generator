@@ -65,7 +65,17 @@ class AuraTest {
             "lyrics" to Scene(t, art, lines, 10_000),
             "nolyrics" to Scene(t.copy(title = "A Much Longer Song Title For Wrapping"), art, emptyList(), 10_000),
             "idle" to Scene(null, null, emptyList(), 0))) {
-            shot(OverlayView(app) { s }, "$name-p", 412, 915); shot(OverlayView(app) { s }, "$name-l", 915, 412)
+            for ((o, w, h) in listOf(Triple("p", 412, 915), Triple("l", 915, 412))) {
+                val v = OverlayView(app) { s }
+                shot(v, "$name-$o", w, h)
+                val dp = app.resources.displayMetrics.density
+                assertEquals(name == "lyrics", v.glass.lines.isNotEmpty())
+                File("build/shots/$name-$o.json").writeText("""{"dp":$dp,"top":${v.glass.top},"bottom":${v.glass.bottom},"lines":[""" +
+                    v.glass.lines.mapIndexed { i, l ->
+                        File("build/shots/$name-$o-$i.png").outputStream().use { GlassTexture.make(l.layout, dp).compress(Bitmap.CompressFormat.PNG, 100, it) }
+                        """{"x":${l.x},"y":${l.y},"alpha":${l.alpha},"active":${l.active}}"""
+                    }.joinToString(",") + "]}")
+            }
         }
     }
 

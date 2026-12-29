@@ -22,17 +22,20 @@ class Scene(
     val positionMs: Long,
 )
 
-/** Clock, song details and scrolling lyrics, drawn over the gradient. */
+/** Clock and song details, plus the layout of the scrolling lyrics. */
 class OverlayView(ctx: Context, private val scene: () -> Scene) : View(ctx) {
     private val dp = resources.displayMetrics.density
     private val big = ctx.resources.getFont(R.font.bricolage_bold)
+    private val thick = ctx.resources.getFont(R.font.fredoka_bold)
     private val bold = ctx.resources.getFont(R.font.jakarta_bold)
     private val medium = ctx.resources.getFont(R.font.jakarta_medium)
     private val text = TextPaint(Paint.ANTI_ALIAS_FLAG)
-    private val lyric = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = big; letterSpacing = -.02f }
     private val shape = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val blurs = arrayOf(null, BlurMaskFilter(1.1f * dp, BlurMaskFilter.Blur.NORMAL), BlurMaskFilter(2.6f * dp, BlurMaskFilter.Blur.NORMAL))
 
+    /** Latest lyric positions, read by the GL thread. */
+    @Volatile var glass = GlassFrame.EMPTY; private set
+    private var shiftX = 0f
+    private var shiftY = 0f
     private var laidOut: List<LyricLine>? = null
     private var laidWidth = 0
     private var layouts: List<StaticLayout> = emptyList()
@@ -48,7 +51,10 @@ class OverlayView(ctx: Context, private val scene: () -> Scene) : View(ctx) {
 
         // Nudge everything a little each minute so nothing burns into an OLED panel.
         val minute = (System.currentTimeMillis() / 60_000).toInt()
-        c.translate(((minute * 7) % 9 - 4) * dp, ((minute * 5) % 9 - 4) * dp)
+        shiftX = ((minute * 7) % 9 - 4) * dp
+        shiftY = ((minute * 5) % 9 - 4) * dp
+        c.translate(shiftX, shiftY)
+        if (s.track == null || s.lyrics.isEmpty()) glass = GlassFrame.EMPTY
 
         val land = width > height
         val track = s.track
@@ -69,7 +75,7 @@ class OverlayView(ctx: Context, private val scene: () -> Scene) : View(ctx) {
             cover(c, s.art, m, bottom - 78 * dp, 58 * dp, 12 * dp)
             line(c, t.title, bold, 17f, WHITE, m + 74 * dp, bottom - 54 * dp, w - 74 * dp)
             line(c, t.artist, medium, 15f, SOFT, m + 74 * dp, bottom - 32 * dp, w - 74 * dp)
-            lyrics(c, s, RectF(m, 96 * dp, width - 22 * dp, bottom - 100 * dp), 38f, .40f, dt)
+            lyrics(s, RectF(m, 96 * dp, width - 22 * dp, bottom - 100 * dp), 43f, .38f, dt)
         } else {
             val size = min(w, height * .42f)
             val top = height * .19f
@@ -90,7 +96,7 @@ class OverlayView(ctx: Context, private val scene: () -> Scene) : View(ctx) {
         if (s.lyrics.isNotEmpty()) {
             line(c, t.title, bold, 17f, WHITE, m, top + size + 30 * dp, size)
             line(c, t.artist, medium, 15f, SOFT, m, top + size + 52 * dp, size)
-            lyrics(c, s, RectF(x, 62 * dp, width - 44 * dp, height - 14 * dp), 36f, .33f, dt)
+            lyrics(s, RectF(x, 62 * dp, width - 44 * dp, height - 14 * dp), 43f, .33f, dt)
         } else title(c, t, x, height * .33f, width - x - 48 * dp)
     }
 
@@ -104,7 +110,8 @@ class OverlayView(ctx: Context, private val scene: () -> Scene) : View(ctx) {
         c.drawText(DateFormat.format(pattern, now).toString(), width / 2f, height / 2f + size * .2f + 40 * dp, text)
     }
 
-    private fun lyrics(c: Canvas, s: Scene, box: RectF, sizeDp: Float, anchor: Float, dt: Float) {
+    /** Works out where each line sits; [GlassRenderer] draws them. */
+    private fun lyrics(s: Scene, box: RectF, sizeDp: Float, anchor: Float, dt: Float) {
         if (laidOut !== s.lyrics || laidWidth != box.width().toInt()) layoutLyrics(s.lyrics, box.width().toInt(), sizeDp)
         val target = Lrc.indexAt(s.lyrics, s.positionMs + 200).toFloat()
         // Jump on seeks, glide otherwise.
@@ -114,34 +121,27 @@ class OverlayView(ctx: Context, private val scene: () -> Scene) : View(ctx) {
         val hi = min(lo + 1, layouts.size - 1)
         val scroll = tops[lo] + (tops[hi] - tops[lo]) * (i - lo)
         val origin = box.top + box.height() * anchor - scroll
-
-        c.save()
-        c.clipRect(0f, box.top, width.toFloat(), box.bottom)
-        for (k in layouts.indices) {
+        glass = GlassFrame(layouts.indices.mapNotNull { k ->
             val y = origin + tops[k]
-            val h = layouts[k].height
-            if (y + h < box.top || y > box.bottom) continue
+            if (y + layouts[k].height < box.top || y > box.bottom) return@mapNotNull null
             val d = abs(k - cursor)
-            val active = (1 - d).coerceIn(0f, 1f)
-            val edge = min((y + h - box.top) / (70 * dp), (box.bottom - y) / (70 * dp)).coerceIn(0f, 1f)
-            val alpha = (if (d < 1) .5f + .5f * active else (.5f - (d - 1) * .16f).coerceAtLeast(.16f)) * edge
-            lyric.color = mix(WHITE, CYAN, active)
-            lyric.alpha = (alpha * 255).toInt()
-            lyric.maskFilter = blurs[if (d < .6f) 0 else if (d < 1.6f) 1 else 2]
-            c.save()
-            c.translate(box.left, y)
-            layouts[k].draw(c)
-            c.restore()
-        }
-        c.restore()
+            GlassLine(layouts[k], box.left + shiftX, y + shiftY,
+                if (d < 1) 1f - .1f * d else (.9f - (d - 1) * .2f).coerceAtLeast(.4f), (1 - d).coerceIn(0f, 1f))
+        }, box.top, box.bottom)
     }
 
     private fun layoutLyrics(lines: List<LyricLine>, w: Int, sizeDp: Float) {
-        lyric.textSize = sizeDp * dp
+        // A fresh paint each time: the GL thread may still be using the previous one.
+        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = thick; letterSpacing = .02f; textSize = sizeDp * dp
+            // Fatten and round the letters so they read as jelly.
+            style = Paint.Style.FILL_AND_STROKE; strokeWidth = 1.7f * dp
+            strokeJoin = Paint.Join.ROUND; strokeCap = Paint.Cap.ROUND
+        }
         layouts = lines.map {
-            val str = it.text.ifEmpty { "• • •" }
-            StaticLayout.Builder.obtain(str, 0, str.length, lyric, w)
-                .setLineSpacing(0f, .98f).setIncludePad(false)
+            val str = it.text.ifEmpty { "\u2022 \u2022 \u2022" }
+            StaticLayout.Builder.obtain(str, 0, str.length, paint, w)
+                .setLineSpacing(0f, .95f).setIncludePad(false)
                 .setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED).build()
         }
         tops = FloatArray(lines.size)
@@ -205,11 +205,6 @@ class OverlayView(ctx: Context, private val scene: () -> Scene) : View(ctx) {
 
     private fun paint(f: Typeface, size: Float, color: Int, align: Paint.Align = Paint.Align.LEFT) {
         text.typeface = f; text.textSize = size * dp; text.color = color; text.textAlign = align
-    }
-
-    private fun mix(a: Int, b: Int, k: Float): Int {
-        fun ch(s: Int) = ((a shr s and 255) + ((b shr s and 255) - (a shr s and 255)) * k).toInt()
-        return Color.rgb(ch(16), ch(8), ch(0))
     }
 
     private companion object {

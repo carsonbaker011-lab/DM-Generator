@@ -7,6 +7,9 @@ import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.service.dreams.DreamService
 import android.view.View
@@ -15,6 +18,7 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Switch
 import android.widget.TextView
 
 @Suppress("DEPRECATION")
@@ -46,8 +50,8 @@ class AuraDream : DreamService() {
 }
 
 /** Same display, opened by hand. Tap to leave. */
-class PreviewActivity : Activity() {
-    private lateinit var view: AuraView
+open class PreviewActivity : Activity() {
+    protected lateinit var view: AuraView
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -58,12 +62,64 @@ class PreviewActivity : Activity() {
         window.immersive()
     }
 
-    override fun onStart() { super.onStart(); view.start() }
-    override fun onStop() { view.stop(); super.onStop() }
+    override fun onStart() { super.onStart(); view.start(); Always.showing = true }
+    override fun onStop() {
+        Always.showing = false
+        Always.lastShown = SystemClock.elapsedRealtime()
+        view.stop()
+        super.onStop()
+    }
+}
+
+/** Opened by [MediaAccess] over the lock screen. Leaves when the music stops or the phone is covered. */
+class AlwaysActivity : PreviewActivity() {
+    private val main = Handler(Looper.getMainLooper())
+    private val leave = Runnable { finish() }
+    private lateinit var cover: Cover
+    private var quietSince = 0L
+    private var startedAt = 0L
+
+    private val watch = object : Runnable {
+        override fun run() {
+            val now = SystemClock.elapsedRealtime()
+            if (view.playing) quietSince = now
+            if (now - quietSince > 60_000) finish() else main.postDelayed(this, 2000)
+        }
+    }
+
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b)
+        @Suppress("DEPRECATION")
+        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
+        else window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
+        cover = Cover(this) { covered ->
+            main.removeCallbacks(leave)
+            if (covered) main.postDelayed(leave, 2500)
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        startedAt = SystemClock.elapsedRealtime()
+        quietSince = startedAt
+        cover.start()
+        main.post(watch)
+    }
+
+    override fun onStop() {
+        cover.stop()
+        main.removeCallbacksAndMessages(null)
+        super.onStop()
+        // Gone once the screen turns off, so the next wake shows the normal lock screen.
+        // Android can briefly stop an activity while it is still waking the screen; ignore that one.
+        if (!isChangingConfigurations && SystemClock.elapsedRealtime() - startedAt > 1500) finish()
+    }
 }
 
 class SetupActivity : Activity() {
     private lateinit var access: TextView
+    private lateinit var always: Switch
+    private lateinit var alwaysNote: TextView
     private val dp get() = resources.displayMetrics.density
 
     override fun onCreate(b: Bundle?) {
@@ -86,11 +142,28 @@ class SetupActivity : Activity() {
             }
         }
 
-        col.text("2. Make it your screen saver", 20f, R.font.jakarta_bold, top = 36)
+        col.text("2. Use it all the time", 20f, R.font.jakarta_bold, top = 36)
+        always = Switch(this).apply {
+            text = "Always show while Spotify plays"
+            textSize = 16f
+            typeface = resources.getFont(R.font.jakarta_medium)
+            setTextColor(0xFFF1F5F7.toInt())
+            minHeight = (56 * dp).toInt()
+            setOnClickListener {
+                Always.set(context, isChecked)
+                if (isChecked && !Settings.canDrawOverlays(context))
+                    open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.fromParts("package", packageName, null)))
+                refresh()
+            }
+        }
+        col.addView(always)
+        alwaysNote = col.text("", 15f, R.font.jakarta_medium, .7f, top = 0)
+
+        col.text("3. Charging screen saver", 20f, R.font.jakarta_bold, top = 36)
         col.text("Choose Aura, and set it to start while charging.", 15f, R.font.jakarta_medium, .7f)
         col.button("Open screen saver settings") { open(Intent(Settings.ACTION_DREAM_SETTINGS)) }
 
-        col.text("3. Try it now", 20f, R.font.jakarta_bold, top = 36)
+        col.text("4. Try it now", 20f, R.font.jakarta_bold, top = 36)
         col.text("Play a song in Spotify first. Tap the screen to leave.", 15f, R.font.jakarta_medium, .7f)
         col.button("Show Aura") { startActivity(Intent(this, PreviewActivity::class.java)) }
 
@@ -100,6 +173,16 @@ class SetupActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        refresh()
+    }
+
+    private fun refresh() {
+        always.isChecked = Always.wanted(this)
+        alwaysNote.text = when {
+            !Always.wanted(this) -> "Aura takes over when your screen goes off, even unplugged. Uses more battery."
+            !Settings.canDrawOverlays(this) -> "Almost there. Allow Aura to display over other apps, then come back."
+            else -> "On. When Spotify is playing and the screen goes off, Aura appears. Press power again to turn the screen off."
+        }
         val on = Settings.Secure.getString(contentResolver, "enabled_notification_listeners").orEmpty()
             .split(":").any { it.startsWith("$packageName/") }
         access.text = if (on) "Done. Aura can follow Spotify."

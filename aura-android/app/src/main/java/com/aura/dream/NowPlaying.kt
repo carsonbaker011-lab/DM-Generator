@@ -10,10 +10,6 @@ import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.service.notification.NotificationListenerService
-
-/** Empty on purpose: having it enabled is what grants access to media sessions. */
-class MediaAccess : NotificationListenerService()
 
 data class Track(val title: String, val artist: String, val durationMs: Long)
 
@@ -96,7 +92,7 @@ class NowPlaying(private val ctx: Context) {
         } else if (newArt != null) art = newArt // artwork often arrives a moment later
     }
 
-    private companion object {
+    companion object {
         val SPOTIFY = setOf("com.spotify.music", "com.spotify.lite")
     }
 }
