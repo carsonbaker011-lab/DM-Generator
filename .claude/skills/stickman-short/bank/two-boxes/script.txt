@@ -1,0 +1,8 @@
+This machine already knows which box you'll pick. And it's almost never wrong.
+There are two boxes. The clear one has a thousand dollars. The other one is sealed. You can take both, or only the sealed one.
+Here's the catch. Yesterday, the machine predicted your choice. If it saw you taking only the sealed box, it put a million dollars inside. If it saw you getting greedy, it left it empty.
+So take only the sealed box, right? Almost everyone who did that is rich.
+But wait. The money is already in there, or it isn't. Your choice can't change yesterday! So taking both always gets you a thousand more.
+Both arguments sound perfect. And they say opposite things.
+Philosopher Robert Nozick wrote about this in nineteen sixty-nine. He said almost everyone finds the answer obvious. They just can't agree on which one.
+So, one box or two? Think carefully. Because...

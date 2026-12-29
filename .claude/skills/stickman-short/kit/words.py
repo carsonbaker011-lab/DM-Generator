@@ -17,10 +17,17 @@ if os.path.exists(f'{p}/script.txt'):
     res=[None]*len(sc)
     for i,j,k in difflib.SequenceMatcher(None,a,b,autojunk=False).get_matching_blocks():
         for q in range(k): res[i+q]=dict(out[j+q],w=sc[i+q])
-    for i,r in enumerate(res):
-        if r is None:
-            s=res[i-1]['e'] if i else 0
-            res[i]=dict(w=sc[i],s=s,e=s+.2); print('CHECK unmatched word',i,sc[i])
+    i=0; missed=[]
+    while i<len(res):  # numbers etc. that Whisper writes differently: spread them over the gap they were spoken in
+        if res[i] is None:
+            j=i
+            while j<len(res) and res[j] is None: j+=1
+            t0=res[i-1]['e'] if i else 0; t1=res[j]['s'] if j<len(res) else len(raw)/64000
+            L=[len(sc[k])+1 for k in range(i,j)]; c=0
+            for k in range(i,j): res[k]=dict(w=sc[k],s=round(t0+(t1-t0)*c/sum(L),2),e=round(t0+(t1-t0)*(c+L[k-i])/sum(L),2)); c+=L[k-i]
+            missed.append((round(t1-t0,1),' '.join(sc[i:j]))); i=j
+        else: i+=1
+    print('CHECK',missed)
     x=np.frombuffer(raw,np.float32); h=160
     db=20*np.log10(np.sqrt((x[:len(x)//h*h].reshape(-1,h)**2).mean(1))+1e-6)
     for i,r in enumerate(res):
