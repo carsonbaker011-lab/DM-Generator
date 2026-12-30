@@ -52,3 +52,8 @@ One per week, folder `long/<slug>/`. One continuous story with new scenes, not S
 - It must read at 168x94 and in greyscale, and must show something that is really in the video.
 - Brows: a negative tilt looks worried, a positive tilt looks angry.
 - **Owner's favourite so far: `c_who` ("WHO WROTE IT?")** in `long/seven-paradoxes/thumbs.js`. What it does: two characters in conflict, one object between them, yellow/purple split, a short question. Lead with that kind of idea, but change the characters, object, question and layout each week. It is the chosen thumbnail for "7 Paradoxes That Break Your Brain", so the fight over the book must be a main thread of that video.
+
+## Benchmarks from YouTube Studio (owner's screenshots, Dec 30, 2026)
+- "Never Reach the Door" (63K views, 64 days, about 60 s long): average view 0:51, 67.4% stayed, 32.6% swiped.
+- "Two Pizzas" (1.6K views, 6 hours, 50 s long): average view 0:41, 74.4% stayed, 25.6% swiped.
+- Most of the other Shorts stop at 1.3-1.6K views. Both hits (Door, Heap) are everyday things that stop making sense, so lean that way, but this is a small sample. Open on the strange part with something already moving.
