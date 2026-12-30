@@ -32,12 +32,13 @@ YouTube does not monetise channels whose videos feel interchangeable. Change the
 
 - **New recordings:** save `script.txt` and `meta.json` first, generate one take per script on one ElevenLabs flow, read the run status once it is done, then `python3 kit/fetch_vo.py STATUS.json` and `words.py` on each (4 at a time at most). CHECK lines that are only numbers or names are normal; whole missing phrases are not.
 - **Posting straight to YouTube (preferred once `python3 kit/youtube.py check` works):** render, write title and description to `meta.json`, then `kit/youtube.py upload FILE META --at TIME`. It checks the channel and refuses repeats. Never print the `YT_*` codes. Do not also queue the same video in Buffer.
+- **Since Dec 29, 2026 Buffer's free plan cannot auto-publish to YouTube** (phone reminders only, and only if the owner asks for them). Recheck its status page. Suggested replacement: Metricool free (official Claude connector, 20 scheduled posts a month, 10 YouTube posts per 24 h), once the owner connects it.
 - **Posting with Buffer (backup):** `upload_asset` (file), PUT the bytes, then `create_post` on the Stuff Explained channel: automatic, addToQueue, type short, category 27, public, madeForKids false. The free plan holds 10 posts.
 - **Do not post** a video with unreadable text, a wrong fact, sound out of sync, or shots reused from another video. Skipping a slot is better.
 - **Licence:** only voice recorded while the ElevenLabs paid plan is active may be used on a monetised channel. Free-plan audio may not.
 
 ## Weekly long video (6-8 min, landscape)
-One per week, folder `long/<slug>/`. One continuous story with new scenes, not Shorts joined together. Record it in chapters. `stick.js` is laid out for vertical, so add a 1920x1080 stage before the first one. Buffer: type regularVideo, up to 15 min and 100 MB.
+One per week, folder `long/<slug>/`. One continuous story with new scenes, not Shorts joined together. Record it in chapters. `stick.js` is laid out for vertical, so any project under `long/` renders on a 1920x1080 stage (same ground line, no title bar); `long/<slug>/common.js` is shared by its parts. Render each part, then join them with ffmpeg. Buffer: type regularVideo, up to 15 min and 100 MB.
 
 **Thumbnails (the owner wants yellow and wants them very good):** write `long/<slug>/thumbs.js` with 3 different concepts, run `node kit/thumb.js long/<slug> OUTDIR`, and look at `check.png`. Buffer's YouTube post has no thumbnail field, so send the JPGs to the owner to add in YouTube Studio.
 - Yellow `#FFD60A` works through brightness contrast: black 13:1, navy 11:1, purple 6.6:1 and blue 5:1 are strong. Red 3.4:1 is for big shapes only. Never put white (1.4), orange (1.8) or pink (1.3) straight on yellow: use a black outline or a white disc with a black edge.
