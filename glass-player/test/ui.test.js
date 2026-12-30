@@ -64,10 +64,14 @@ const lists = ['Late Drives', 'Morning Run', 'Soft Focus', 'Kitchen Dancing'].ma
       const a = await app(phone, false);
       await a.shot('login');
       await a.p.click('text=Log in with Spotify'); await a.p.waitForTimeout(200);
-      const url = new URL(a.s.calls[0].split(' ')[1]);
+      let url = new URL(a.s.calls[0].split(' ')[1]);
       assert.equal(url.searchParams.get('redirect_uri'), 'glassplayer://callback');
       await a.p.evaluate(() => onLogin('glassplayer://callback?code=evil&state=wrong'));
       assert(!a.called('token'), 'a login with the wrong state must be ignored');
+      await a.p.evaluate(s => onLogin('glassplayer://callback?error=access_denied&state=' + s), url.searchParams.get('state'));
+      await a.p.waitForSelector('#toast.show >> text=Login was cancelled');
+      await a.p.click('text=Log in with Spotify'); await a.p.waitForTimeout(200);
+      url = new URL(a.s.calls[1].split(' ')[1]);
       await a.p.evaluate(s => onLogin('glassplayer://callback?code=good&state=' + s), url.searchParams.get('state'));
       await a.p.waitForSelector('.hero');
       assert(a.called('code_verifier=')); return a;
@@ -105,7 +109,7 @@ const lists = ['Late Drives', 'Morning Run', 'Soft Focus', 'Kitchen Dancing'].ma
       await a.p.waitForSelector('.row'); await a.p.click('.row >> nth=0'); await a.p.waitForSelector('#right .next'); await a.shot('side');
       const box = async s => a.p.locator(s).boundingBox(), v = await box('#view'), r = await box('#right');
       assert(v.x + v.width <= r.x + 1, 'columns must not overlap');
-      await a.p.click('#mini .tx'); await a.shot('side-now');
+      await a.p.click('#mini .tx'); await a.p.waitForFunction(() => document.querySelector('#now').getBoundingClientRect().top === 0); await a.shot('side-now');
       const u = await box('#upnext'); assert(u.y + u.height <= 412, 'now playing must fit sideways'); return a;
     },
     async refreshAndTheme() {

@@ -45,7 +45,7 @@ function toast(text, label, click) {
   toastTimer = setTimeout(() => { t.className = ''; }, label ? 8000 : 3500);
 }
 function fail(e) {
-  if (!auth.signedIn()) return go('login');
+  if (!auth.signedIn() && here().page !== 'login') go('login');
   toast(e instanceof ApiError ? e.message : 'No connection. Check your internet and try again.');
 }
 

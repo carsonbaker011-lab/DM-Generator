@@ -1,6 +1,9 @@
 'use strict';
 // Spotify login (PKCE, so no secret is involved) and Web API calls.
 
+// Android web engines older than Chrome 86 do not have this.
+if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = function (...nodes) { this.textContent = ''; this.append(...nodes); };
+
 const REDIRECT = 'glassplayer://callback';
 const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-recently-played user-top-read ' +
   'user-library-read user-library-modify user-follow-read user-follow-modify playlist-read-private playlist-read-collaborative';
