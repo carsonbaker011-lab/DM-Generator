@@ -1,5 +1,5 @@
 // Hand-drawn stickman engine. Everything is drawn with canvas code, deterministic for a given time.
-const W=1080,H=1920,ST=380,SH=1160,G=930;           // stage: 1080x1160 starting at y=380; ground line y=930 inside it
+const WD=!!window.WIDE,W=WD?1920:1080,H=WD?1080:1920,ST=WD?0:380,SH=WD?1080:1160,G=930;           // WIDE long videos: whole 1920x1080 frame, same ground. Shorts stage: 1080x1160 starting at y=380; ground line y=930 inside it
 const INK='#141414',OR='#F08A1D',cv=document.getElementById('c');cv.width=W;cv.height=H;const c=cv.getContext('2d');
 let T=0,boil=0,seed=0,MIR=1;
 const hash=(a,b,d=0)=>{let h=Math.imul(a+11,374761393)^Math.imul(b+7,668265263)^Math.imul(d+3,1274126177);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
@@ -98,8 +98,8 @@ function captions(){let cur=[],len=0;const flush=()=>{if(cur.length)CAP.push(cur
 function drawAt(t){T=t;boil=Math.floor(t*8)%4;seed=0;c.setTransform(1,0,0,1,0,0);c.fillStyle='#000';c.fillRect(0,0,W,H);
   let i=0;while(i+1<SC.length&&SC[i+1].t<=t)i++;const s=SC[i],l=t-s.t,end=SC[i+1]?.t??DUR,cam=s.cam?s.cam(t):{};
   c.save();c.beginPath();c.rect(0,ST,W,SH);c.clip();c.translate(0,ST);c.fillStyle=typeof s.bg=='function'?s.bg(t):s.bg;c.fillRect(0,0,W,SH);
-  const z=(cam.z||1)*(1+(s.punch??.07)*(1-E.out(l/.22)))*(1+.02*(l/(end-s.t))),fx=cam.x??540,fy=cam.y??580;c.translate(540+(cam.dx||0),580+(cam.dy||0));c.scale(z,z);c.rotate(cam.r||0);c.translate(-fx,-fy);s.draw(t,l,end);c.restore();
+  const z=(cam.z||1)*(1+(s.punch??.07)*(1-E.out(l/.22)))*(1+.02*(l/(end-s.t))),fx=cam.x??W/2,fy=cam.y??SH/2;c.translate(W/2+(cam.dx||0),SH/2+(cam.dy||0));c.scale(z,z);c.rotate(cam.r||0);c.translate(-fx,-fy);s.draw(t,l,end);c.restore();
   // title bar
-  c.font='900 64px Nunito';c.textBaseline='alphabetic';c.textAlign='left';const a=TITLE[0]+' ',wa=c.measureText(a).width,wt=wa+c.measureText(TITLE[1]).width,k=Math.min(1,1000/wt);c.save();c.translate(540-wt*k/2,ST-28);c.scale(k,k);c.fillStyle='#F07E26';c.fillText(a,0,0);c.fillStyle='#fff';c.fillText(TITLE[1],wa,0);c.restore();
+  if(!WD){c.font='900 64px Nunito';c.textBaseline='alphabetic';c.textAlign='left';const a=TITLE[0]+' ',wa=c.measureText(a).width,wt=wa+c.measureText(TITLE[1]).width,k=Math.min(1,1000/wt);c.save();c.translate(540-wt*k/2,ST-28);c.scale(k,k);c.fillStyle='#F07E26';c.fillText(a,0,0);c.fillStyle='#fff';c.fillText(TITLE[1],wa,0);c.restore()}
   // captions
-  const g=CAP.findLast(g=>g[0].s<=t);if(g&&t<g[g.length-1].e+.35){c.font='900 82px Nunito';const sp=c.measureText(' ').width,ws=g.map(x=>c.measureText(x.w).width),tot=ws.reduce((a,b)=>a+b,0)+sp*(g.length-1),kk=Math.min(1,960/tot)*mix(.86,1,E.back((t-g[0].s)/.14));c.save();c.translate(540,ST+1068);c.scale(kk,kk);c.textBaseline='middle';let x=-tot/2;g.forEach((q,j)=>{const on=t>=q.s&&(j==g.length-1||t<g[j+1].s);c.lineJoin='round';c.lineWidth=20;c.strokeStyle='#000';c.strokeText(q.w,x,0);c.fillStyle=on?'#FFE135':'#fff';c.fillText(q.w,x,0);x+=ws[j]+sp});c.restore()}}
+  const g=CAP.findLast(g=>g[0].s<=t);if(g&&t<g[g.length-1].e+.35){c.font='900 82px Nunito';const sp=c.measureText(' ').width,ws=g.map(x=>c.measureText(x.w).width),tot=ws.reduce((a,b)=>a+b,0)+sp*(g.length-1),kk=Math.min(1,960/tot)*mix(.86,1,E.back((t-g[0].s)/.14))*(WD?.78:1);c.save();c.translate(W/2,WD?1012:ST+1068);c.scale(kk,kk);c.textBaseline='middle';let x=-tot/2;g.forEach((q,j)=>{const on=t>=q.s&&(j==g.length-1||t<g[j+1].s);c.lineJoin='round';c.lineWidth=20;c.strokeStyle='#000';c.strokeText(q.w,x,0);c.fillStyle=on?'#FFE135':'#fff';c.fillText(q.w,x,0);x+=ws[j]+sp});c.restore()}}

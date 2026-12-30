@@ -1,0 +1,8 @@
+In two minutes, this lamp will be on or off. And nobody can tell you which.
+Turn it on. Wait one minute. Turn it off. Wait half a minute. On. Wait a quarter. Off. Every wait is half as long as the last one.
+One minute, plus a half, plus a quarter, plus an eighth. Add them all up, forever, and you get exactly two minutes. So at two minutes, you've flipped the switch infinitely many times. Is the lamp on?
+It can't be on. Every time you turned it on, you turned it off again. It can't be off. Every time you turned it off, you turned it back on.
+But a lamp has to be something!
+A philosopher named James Thomson came up with this in nineteen fifty-four. And the catch is that the rules cover every moment before two minutes, but they say nothing about two minutes itself. The last flip doesn't exist.
+Also, your finger would be on fire.
+So go ahead. Start the timer.
