@@ -1,0 +1,6 @@
+/* The live look of Glass Player. The app downloads this file, so a pushed change shows up without a new APK.
+   Anything in app/src/main/assets/www/app.css can be overridden here. */
+:root {
+  --accent: #f58be0;
+  --on-accent: #2a0626;
+}

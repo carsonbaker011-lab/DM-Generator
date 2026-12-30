@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';font-src 'self';img-src data: https://*.scdn.co https://*.spotifycdn.com https://raw.githubusercontent.com;connect-src https://api.spotify.com https://accounts.spotify.com https://raw.githubusercontent.com">
+<title>Glass Player</title>
+<link rel="stylesheet" href="app.css">
+<style id="theme"></style>
+</head>
+<body>
+<div id="bg"></div>
+<aside id="side" class="glass"></aside>
+<main id="view"></main>
+<aside id="right"></aside>
+<div id="mini" class="glass" hidden></div>
+<nav id="nav" class="glass"></nav>
+<section id="now" aria-label="Now playing"></section>
+<div id="sheet"></div>
+<div id="toast" role="status"></div>
+<script src="icons.js"></script>
+<script src="api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
