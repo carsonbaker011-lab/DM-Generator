@@ -1,0 +1,9 @@
+Two people in your city have the exact same number of hairs on their head. And I don't have to count a single one.
+Sounds impossible, right? Did somebody check? Nope. Watch.
+A normal head has about a hundred thousand hairs. Some have more. But nobody has a million.
+Now picture a giant wall of boxes. Box one is for people with one hair. Box two is for two hairs. All the way up to a million.
+Everybody in the city walks to their box. But say your city has more than a million people. There are more people than boxes! So somewhere, two people have to share.
+It's not probably. It's guaranteed.
+It's called the pigeonhole principle. If you have ten pigeons and nine holes, somebody's getting a roommate.
+So right now, somewhere out there, you might have a hair twin. Unless one of them just fell out.
+And here's the creepy part.

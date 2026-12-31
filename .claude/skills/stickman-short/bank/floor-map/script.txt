@@ -1,0 +1,7 @@
+Drop a map of your city on the floor, and one point on it is exactly where it should be.
+Not close. Exactly! One dot on the paper is sitting right on top of the real place it shows.
+But you didn't aim. So turn the map sideways. There's still a dot. Throw it across the room. Still a dot. Crumple it into a ball and stomp on it. You can't get rid of it!
+Here's why. The map is inside your city. So somewhere on the map, there's your house. Inside that, there's your room. And inside that, there's a tiny picture of the map itself, lying on the floor.
+And inside that map is an even tinier one. And a tinier one. They keep shrinking, down to a single dot. And that dot can't be wrong!
+A mathematician named Brouwer proved a rule like this over a hundred years ago.
+So if you're ever totally lost, don't panic.
