@@ -1,6 +1,5 @@
 /* The live look of Glass Player. The app downloads this file, so a pushed change shows up without a new APK.
-   Anything in app/src/main/assets/www/app.css can be overridden here. */
-:root {
-  --accent: #f58be0;
-  --on-accent: #2a0626;
-}
+   Empty on purpose: the app's own look (app/src/main/assets/www/base.css) is used as it is.
+   Older installed copies read this file too and have a different layout, so only override variables here.
+   Variables that can be set, for example  :root { --accent: #42e06e; }
+     --accent --on-accent --text --dim --line --glass --glass-bar --select --bg --font --radius --title --banner */

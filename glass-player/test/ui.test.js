@@ -1,63 +1,38 @@
 // Drives the real interface against a fake Spotify. Run: node test/ui.test.js [screenshot folder]
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), assert = require('assert');
-const WWW = path.join(__dirname, '../app/src/main/assets/www'), THEME = path.join(__dirname, '../theme'), OUT = process.argv[2];
-const PAL = [['#ffd1a1', '#ff5f8f', '#5a1a8c'], ['#0d1b4c', '#2f7de0', '#c6f1ff'], ['#ffe66b', '#f0743a', '#6d1230'], ['#1b0b3b', '#8a3ffc', '#ff8ad1'], ['#c9f7c4', '#1f9d72', '#06302c'], ['#ff9a62', '#c22a5a', '#1d0f2e']];
-const img = n => [640, 300, 64].map(w => ({ url: `https://i.scdn.co/image/${n % 6}`, width: w, height: w }));
-const artist = (id, name, n) => ({ id, name, type: 'artist', uri: 'spotify:artist:' + id, images: img(n) });
-const A = [artist('a1', 'Mira Vale', 0), artist('a2', 'Paper Lakes', 1), artist('a3', 'Noa Finch', 2), artist('a4', 'Violet Hours', 3)];
-const track = (i, name, a, ms) => ({ id: 't' + i, uri: 'spotify:track:t' + i, type: 'track', name, duration_ms: ms, artists: [a], album: { id: 'b' + i, name: name + ' LP', images: img(i), artists: [a], uri: 'spotify:album:b' + i }, external_urls: { spotify: 'https://open.spotify.com/track/t' + i } });
-const T = [track(0, 'Honey Static', A[0], 221000), track(1, 'Slow Orbit', A[0], 252000), track(2, 'Glasshouse', A[0], 178000), track(3, 'Afterglow Drive', A[0], 207000), track(4, 'Tidewater', A[1], 245000), track(5, '<img src=x onerror=window.pwned=1>', A[2], 199000), track(6, 'Lilac Room', A[3], 230000)];
-const lists = ['Late Drives', 'Morning Run', 'Soft Focus', 'Kitchen Dancing'].map((name, i) => ({ id: 'p' + i, name, uri: 'spotify:playlist:p' + i, images: img(5 - i), items: { total: 68 - i * 9 } }));
+const assert = require('assert'), OUT = process.argv[2];
+
+/** Runs in the page: lists anything that overlaps, spills sideways or is too small to read. */
+function layoutProblems(checkSize) {
+  const out = [], shown = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+  const text = e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+  const name = e => e.tagName.toLowerCase() + (e.className && e.className.baseVal == null ? '.' + e.className : '') + ' "' + (e.getAttribute('aria-label') || e.textContent).slice(0, 18) + '"';
+  const view = document.querySelector('#view');
+  if (view.scrollWidth > view.clientWidth) out.push('page is wider than the screen by ' + (view.scrollWidth - view.clientWidth));
+  if (document.documentElement.scrollWidth > innerWidth) out.push('document scrolls sideways');
+  for (const box of document.querySelectorAll('#view .row, #view .item, #mini, #right .qrow, #right .side-row, .top-row')) {
+    if (!shown(box)) continue;
+    // Text and buttons, without wrappers that contain another of them.
+    const parts = [...box.querySelectorAll('*')].filter(e => shown(e) && (e.tagName === 'BUTTON' || e.tagName === 'IMG' || (text(e) && !e.closest('button'))));
+    const edge = box.getBoundingClientRect();
+    parts.forEach((a, i) => {
+      const p = a.getBoundingClientRect();
+      if (p.right > edge.right + 1 || p.left < edge.left - 1) out.push(name(a) + ' sticks out of ' + box.className + '#' + box.id);
+      if (checkSize && (box.classList.contains('row') || box.classList.contains('item')) && text(a) && parseFloat(getComputedStyle(a).fontSize) < 10.95) out.push(name(a) + ' text is ' + getComputedStyle(a).fontSize);
+      for (const b of parts.slice(i + 1)) {
+        // Buttons may have an enlarged hit area, so compare what is drawn: the icon.
+        const q = r => (r.tagName === 'BUTTON' && r.querySelector('svg') || r).getBoundingClientRect(), m = q(a), n = q(b);
+        if (Math.min(m.right, n.right) - Math.max(m.left, n.left) > 1 && Math.min(m.bottom, n.bottom) - Math.max(m.top, n.top) > 1) out.push(name(a) + ' overlaps ' + name(b));
+      }
+    });
+    // Text must be cut off with dots inside its own box, not squeezed to nothing.
+    for (const t of parts.filter(e => text(e) && e.tagName !== 'BUTTON')) if (t.scrollWidth > t.clientWidth + 1 && getComputedStyle(t).overflow === 'visible' && getComputedStyle(t).display !== 'inline') out.push(name(t) + ' text spills out of its box');
+    const title = box.querySelector('b'); if (title && shown(title) && title.getBoundingClientRect().width < 40) out.push(name(title) + ' has only ' + Math.round(title.getBoundingClientRect().width) + 'px');
+  }
+  return out;
+}
 
 (async () => {
-  const b = await chromium.launch();
-  async function app(viewport, signedIn, device = true) {
-    const c = await b.newContext({ viewport, deviceScaleFactor: 2, hasTouch: true }), p = await c.newPage();
-    const s = { calls: [], errors: [], player: null, active: device, expired: false, css: fs.readFileSync(THEME + '/theme.css', 'utf8'), json: fs.readFileSync(THEME + '/theme.json', 'utf8'), likes: new Set(['spotify:track:t0']) };
-    p.on('pageerror', e => s.errors.push(e.message)); p.on('console', m => m.type() === 'error' && s.errors.push(m.text()));
-    await p.exposeFunction('nativeCall', (n, a) => { s.calls.push(n + (a ? ' ' + a : '')); if (n === 'wakeSpotify') setTimeout(() => { s.active = true; }, 900); });
-    await p.addInitScript(on => {
-      window.Native = { clientId: () => 'cid', deviceName: () => 'My Phone', openUrl: u => { nativeCall('openUrl', u); return true; }, wakeSpotify: () => { nativeCall('wakeSpotify'); }, openSpotify: () => { nativeCall('openSpotify'); return true; } };
-      if (on && !localStorage.tokens) localStorage.tokens = JSON.stringify({ access: 'x', refresh: 'r', expires: Date.now() + 1e6 });
-    }, signedIn);
-    await c.route('**/*', async r => {
-      const u = new URL(r.request().url()), m = r.request().method(), cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
-      const json = (d, status = 200) => r.fulfill({ status, headers: cors, contentType: 'application/json', body: d == null ? '' : JSON.stringify(d) });
-      if (u.host === 'glass.player.local') { const f = u.pathname.slice(1), t = { html: 'text/html', js: 'text/javascript', css: 'text/css', woff2: 'font/woff2' }[f.split('.').pop()]; return r.fulfill({ contentType: t, body: fs.readFileSync(path.join(WWW, f)) }); }
-      if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
-      if (u.host === 'i.scdn.co') { const q = PAL[+u.pathname.split('/').pop()]; return r.fulfill({ contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640"><radialGradient id="g" cx=".32" cy=".25" r="1"><stop stop-color="${q[0]}"/><stop offset=".45" stop-color="${q[1]}"/><stop offset="1" stop-color="${q[2]}"/></radialGradient><rect width="640" height="640" fill="url(#g)"/></svg>` }); }
-      if (u.host === 'raw.githubusercontent.com') return u.pathname.includes('/main/') ? r.fulfill({ status: 404, headers: cors }) : r.fulfill({ headers: cors, contentType: 'text/plain', body: u.pathname.endsWith('json') ? s.json : s.css });
-      if (u.host === 'accounts.spotify.com') { s.calls.push('token ' + r.request().postData()); return json({ access_token: 'new', refresh_token: 'r2', expires_in: 3600 }); }
-      const e = u.pathname.replace('/v1', ''), q = Object.fromEntries(u.searchParams);
-      if (m !== 'GET') s.calls.push(m + ' ' + e + ' ' + u.search + ' ' + (r.request().postData() || ''));
-      if (s.expired && r.request().headers().authorization === 'Bearer x') return json({ error: { status: 401, message: 'expired' } }, 401);
-      const pg = (items, total) => json({ items, total: total || items.length, next: null });
-      if (e === '/me/top/artists') return pg([A[0]]);
-      if (e === '/me/following') return json({ artists: { items: A } });
-      if (e === '/search') return +q.limit > 10 ? json({ error: { status: 400, message: 'Invalid limit' } }, 400) : json({ [q.type + 's']: { items: q.type === 'track' ? T : q.type === 'artist' ? A : q.type === 'playlist' ? [null, ...lists] : T.map(t => t.album) } });
-      if (e === '/me/player/recently-played') return json({ items: [T[4], T[5], T[6], T[4]].map(t => ({ track: t })) });
-      if (e === '/me/playlists') return pg(lists);
-      if (e === '/playlists/p1/items') return json({ error: { status: 403, message: 'Forbidden' } }, 403);
-      if (/^\/playlists\/.*\/items$/.test(e)) return pg(T.map(t => ({ item: t })), 68);
-      if (/^\/artists\/.*\/albums$/.test(e)) return pg(T.slice(0, 4).map(t => ({ ...t.album, release_date: '2024-05-01' })));
-      if (/^\/albums\/.*\/tracks$/.test(e)) return pg(T.map(({ album, ...t }) => t));
-      if (e === '/me/tracks') return pg(T.map(t => ({ track: t })));
-      if (e === '/me/library/contains') return json(q.uris.split(',').map(x => s.likes.has(x)));
-      if (e === '/me/library') { s.likes[m === 'PUT' ? 'add' : 'delete'](q.uris); return json(null); }
-      if (e === '/me/player/devices') return json({ devices: s.active ? [{ id: 'tv', name: 'TV', type: 'TV', is_active: false }, { id: 'ph', name: 'My Phone', type: 'Smartphone', is_active: false }] : [] });
-      if (e === '/me/player/queue' && m === 'GET') return json({ queue: [T[3], T[4], T[1]] });
-      if (e === '/me/player/play') { const d = r.request().postData(); if (d) { const o = JSON.parse(d), uri = o.offset && o.offset.uri || (o.uris || [])[o.offset ? o.offset.position : 0]; s.player = { item: T.find(t => t.uri === uri) || T[0], is_playing: true, progress_ms: 92000, shuffle_state: false, repeat_state: 'off', device: { name: 'My Phone' } }; } else s.player.is_playing = true; return r.fulfill({ status: 204, headers: cors }); }
-      if (e === '/me/player' && m === 'GET') return s.player ? json(s.player) : r.fulfill({ status: 204, headers: cors });
-      if (e === '/me/player/pause') s.player.is_playing = false;
-      if (e === '/me/player/seek') s.player.progress_ms = +q.position_ms;
-      if (e === '/me/player/shuffle' && s.player) s.player.shuffle_state = q.state === 'true';
-      if (e.startsWith('/me/player')) return r.fulfill({ status: 204, headers: cors });
-      return json({ error: { status: 404, message: 'No route ' + e } }, 404);
-    });
-    await p.goto('https://glass.player.local/index.html');
-    await p.evaluate(() => setInsets(28, 0, 16, 0));
-    return { p, s, c, shot: async n => { if (OUT) { await p.waitForTimeout(450); await p.screenshot({ path: path.join(OUT, n + '.png') }); } }, called: t => s.calls.some(x => x.includes(t)) };
-  }
+  const { app, close } = await require('./mock')(OUT);
   const phone = { width: 412, height: 915 }, side = { width: 915, height: 412 };
   const tests = {
     async login() {
@@ -96,12 +71,12 @@ const lists = ['Late Drives', 'Morning Run', 'Soft Focus', 'Kitchen Dancing'].ma
     async searchAndLists() {
       const a = await app(phone, true);
       await a.p.click('#nav >> text=Search'); await a.p.fill('input[type=search]', 'glass'); await a.p.waitForSelector('.row'); await a.shot('search');
-      for (const k of ['Artists', 'Albums', 'Playlists']) { await a.p.click('.chips >> text=' + k); await a.p.waitForSelector('.grid .card'); }
-      await a.p.click('.grid .card >> nth=0'); await a.p.waitForSelector('.lead'); await a.shot('playlist');
+      for (const k of ['Artists', 'Albums', 'Playlists']) { await a.p.click('.chips >> text=' + k); await a.p.waitForSelector('#view .item'); }
+      await a.p.click('#view .item >> nth=0'); await a.p.waitForSelector('.lead'); await a.shot('playlist');
       await a.p.click('.row >> nth=2'); await a.p.waitForTimeout(300); assert(a.called('"context_uri":"spotify:playlist:p0"'));
-      await a.p.click('#nav >> text=Library'); await a.p.waitForSelector('text=Artists you follow'); await a.shot('library');
-      await a.p.click('.row >> text=Morning Run'); await a.p.waitForSelector('text=does not show this list');
-      await a.p.click('#nav >> text=Library'); await a.p.click('.card >> text=Mira Vale'); await a.p.waitForSelector('text=Albums and singles'); await a.shot('artist');
+      await a.p.click('#nav >> text=Your Library'); await a.p.waitForSelector('text=Artists you follow'); await a.shot('library');
+      await a.p.click('#view .item >> text=Morning Run'); await a.p.waitForSelector('text=does not show this list');
+      await a.p.click('#nav >> text=Your Library'); await a.p.click('.face >> text=Mira Vale'); await a.p.waitForSelector('text=Albums and singles'); await a.shot('artist');
       await a.p.click('.follow'); await a.p.waitForSelector('text=Following'); return a;
     },
     async sideways() {
@@ -110,7 +85,48 @@ const lists = ['Late Drives', 'Morning Run', 'Soft Focus', 'Kitchen Dancing'].ma
       const box = async s => a.p.locator(s).boundingBox(), v = await box('#view'), r = await box('#right');
       assert(v.x + v.width <= r.x + 1, 'columns must not overlap');
       await a.p.click('#mini .tx'); await a.p.waitForFunction(() => document.querySelector('#now').getBoundingClientRect().top === 0); await a.shot('side-now');
-      const u = await box('#upnext'); assert(u.y + u.height <= 412, 'now playing must fit sideways'); return a;
+      for (const x of ['#upnext', '#now .cover', '#now .ttl', '#now .ctl']) { const u = await box(x); assert(u.y >= 0 && u.y + u.height <= 412, x + ' must fit sideways'); }
+      assert(await a.p.evaluate(() => { const r = document.querySelector('.top-row .me').getBoundingClientRect(); return !!document.elementFromPoint(r.x + 9, r.y + 9).closest('#now'); }), 'nothing may show through now playing');
+      assert(!await a.p.locator('#nav').isVisible(), 'no tab bar sideways'); return a;
+    },
+    async chrome() {
+      const a = await app(phone, true);
+      await a.p.waitForSelector('.top-row'); await a.p.waitForSelector('.crumbs >> text=Home');
+      assert.deepEqual((await a.p.locator('#nav button').allInnerTexts()).map(x => x.trim()), ['Home', 'Search', 'Your Library', 'Create']);
+      await a.p.waitForFunction(() => [...document.querySelectorAll('.top-row button')].some(b => b.textContent.trim() === 'A'));
+      await a.p.locator('.top-row button', { hasText: /^A$/ }).click(); await a.p.waitForSelector('#sheet.open >> text=Log out'); await a.p.evaluate(() => goBack());
+      await a.p.evaluate(() => go('liked')); await a.p.waitForSelector('.crumbs >> text=Liked songs'); await a.p.waitForSelector('#view .row');
+      await a.p.click('.crumbs >> text=Home'); await a.p.waitForSelector('.hero'); return a;
+    },
+    async createPlaylist() {
+      const a = await app(phone, true);
+      await a.p.waitForSelector('.row'); await a.p.click('#nav >> text=Create');
+      await a.p.waitForSelector('text=Create a playlist'); await a.shot('create');
+      await a.p.locator('#view input').fill('Rainy Tuesday'); await a.p.locator('#view button', { hasText: /^Create/ }).click();
+      await a.p.waitForSelector('.crumbs >> text=Rainy Tuesday');
+      const sent = a.s.calls.filter(x => x.startsWith('POST /me/playlists'));
+      assert.equal(sent.length, 1); assert.deepEqual(JSON.parse(sent[0].slice(sent[0].indexOf('{'))), { name: 'Rainy Tuesday', public: false }, 'new playlists are private');
+      await a.p.click('#nav >> text=Your Library'); await a.p.waitForSelector('#view .item >> text=Rainy Tuesday'); return a;
+    },
+    async devices() {
+      const a = await app(phone, true);
+      await a.p.click('.row >> nth=0'); await a.p.waitForSelector('#mini:not([hidden])');
+      await a.p.evaluate(() => devicesSheet()); await a.p.waitForSelector('#sheet.open >> text=TV'); await a.shot('devices'); await a.p.evaluate(() => goBack());
+      await a.p.locator('#mini button[aria-label*="evice"]').click(); await a.p.click('#sheet.open >> text=TV'); await a.p.waitForTimeout(300);
+      assert(a.called('PUT /me/player  {"device_ids":["tv"]')); assert.equal(a.s.player.device.id, 'tv'); return a;
+    },
+    async longNamesAndWidths() {
+      const a = await app(phone, true, true, true), problems = [];
+      await a.p.waitForSelector('.row'); await a.p.click('.row >> nth=0'); await a.p.waitForSelector('#mini:not([hidden])');
+      for (const [w, h] of [[360, 740], [393, 852], [412, 915], [480, 1000], [800, 1280], [915, 412], [1280, 800]]) {
+        await a.p.setViewportSize({ width: w, height: h });
+        for (const page of ['home', 'liked', 'library', 'search', 'create']) {
+          await a.p.evaluate(x => { last.q = 'glass'; go(x); }, page); await a.p.waitForSelector(page === 'create' ? '#view input' : page === 'library' ? '#view .item' : '#view .row'); await a.p.waitForTimeout(250);
+          if (page === 'home' || page === 'liked') await a.shot('long-' + page + '-' + w);
+          problems.push(...(await a.p.evaluate(layoutProblems, w === 360)).map(x => w + ' ' + page + ': ' + x));
+        }
+      }
+      if (problems.length) throw Error(problems.length + ' layout problems\n' + [...new Set(problems)].join('\n')); return a;
     },
     async refreshAndTheme() {
       const a = await app(phone, true);
@@ -128,7 +144,7 @@ const lists = ['Late Drives', 'Morning Run', 'Soft Focus', 'Kitchen Dancing'].ma
   let bad = 0;
   await Promise.all(Object.entries(tests).map(async ([n, f]) => {
     try { const a = await f(); const e = a.s.errors.filter(x => !/40[134]/.test(x)); assert.deepEqual(e, []); console.log('PASS', n); }
-    catch (e) { bad++; console.log('FAIL', n, e.message.split('\n').slice(0, 6).join('\n  ')); }
+    catch (e) { bad++; console.log('FAIL', n, e.message.split('\n').slice(0, 40).join('\n  ')); }
   }));
-  await b.close(); process.exit(bad ? 1 : 0);
+  await close(); process.exit(bad ? 1 : 0);
 })();

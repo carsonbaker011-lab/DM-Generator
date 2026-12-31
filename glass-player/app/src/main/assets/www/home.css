@@ -1,0 +1,41 @@
+/* Home and artist pages, song rows and cards. 1rem is 10 points of the reference design. */
+h1{font-size:var(--title);font-weight:600;letter-spacing:-.02em;line-height:1.25;margin:0 .5rem 1.2rem;overflow-wrap:anywhere}
+h2{font-weight:700;letter-spacing:-.02em;line-height:1.1}
+h3{font-size:2.1rem;font-weight:600;letter-spacing:-.015em;line-height:2.6rem;margin:2.8rem .5rem 1.2rem}
+
+.hero{position:relative;overflow:hidden;border-radius:var(--radius);height:var(--banner);background:linear-gradient(160deg,#0b0512 0,#040207 45%,#000 75%);box-shadow:none}
+.hero .photo{position:absolute;right:0;top:0;bottom:0;width:56%}
+.hero .cutout{width:100%;height:100%;border-radius:0;background:none;object-position:50% 15%;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.05) 10%,rgba(0,0,0,.26) 24%,rgba(0,0,0,.62) 40%,rgba(0,0,0,.9) 55%,#000 68%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.05) 10%,rgba(0,0,0,.26) 24%,rgba(0,0,0,.62) 40%,rgba(0,0,0,.9) 55%,#000 68%)}
+.hero .photo::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(75% 85% at 52% 55%,rgba(2,1,4,0) 45%,rgba(2,1,4,.22) 72%,rgba(2,1,4,.6) 100%)}
+.hero .info{position:absolute;left:1.9rem;right:1.9rem;bottom:2rem}
+.hero small{display:flex;align-items:center;font-size:1.21rem;line-height:1.9rem}.hero small .ic{width:2rem;height:2rem;margin:0 .5rem 0 0}
+.hero h2{font-size:calc(3.9rem*var(--fit,1));line-height:1.12;margin:1.6rem 0 .4rem -.1rem;max-width:21.5rem;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:var(--lines,2);-webkit-box-orient:vertical}
+.hero p{font-size:1.21rem;line-height:1.6rem;color:rgba(255,255,255,.62)}
+.btns{display:flex;align-items:center}.btns>*+*{margin-left:1.4rem}.hero .btns{margin-top:1.5rem}
+.play{position:relative;width:3.2rem;height:3.2rem;border-radius:50%;background:var(--accent);color:#000;display:flex;align-items:center;justify-content:center;flex:none}.play .ic{width:1.5rem;height:1.5rem}
+.pill{position:relative;display:inline-flex;align-items:center;justify-content:center;height:2.85rem;padding:0 1.6rem;border-radius:1.425rem;border:1px solid rgba(255,255,255,.88);font-size:1.3rem}.pill .ic{width:1.4rem;height:1.4rem;margin-right:.6rem}
+/* The visible buttons are small, the area that reacts to a finger is not. */
+.hero .play::after,.btns .play::after,.pill::after{content:"";position:absolute;top:-.9rem;right:-.7rem;bottom:-.9rem;left:-.7rem}
+.follow{min-width:9rem;padding:0 1rem}.follow .ic{display:none}.wide{width:100%;height:4rem;border-radius:2rem;margin-top:1.4rem;border-color:var(--line)}
+
+.list{border-radius:.95rem;box-shadow:none;overflow:hidden}
+.row{display:flex;align-items:center;min-height:5.2rem;padding:0 1.3rem;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.row:active{background:rgba(255,255,255,.05)}
+.row .art{width:3rem;height:3rem;border-radius:.5rem}.row>.tx{margin-left:1.7rem}
+.row .tx b{font-size:1.25rem;font-weight:450;line-height:1.5rem}.row .tx span{font-size:max(1.1rem,11px);line-height:1.4rem;opacity:1;color:var(--dim)}
+.song{padding:0}.song>.tx{flex:0 0 9.4rem;margin-right:.7rem}
+.song .tx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row em{font-style:normal;font-size:1.21rem;color:rgba(255,255,255,.74);white-space:nowrap}
+.song .album{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-right:.8rem}.song .time{flex:0 0 3.2rem;font-variant-numeric:tabular-nums}
+.song button{height:5.1rem;display:flex;align-items:center;justify-content:center;flex:none;color:rgba(255,255,255,.72)}
+.song .mark{width:4.2rem;padding:0 1.5rem 0 .9rem;color:#fff}.song .mark .ic{width:1.75rem;height:1.75rem}.song .mark .ic+.ic{display:none}
+.song .heart{width:3.2rem}.song .heart .ic{width:1.6rem;height:1.6rem}
+.song .more{width:3.8rem;padding-right:.6rem}.song .more .ic{width:2.05rem;height:2.05rem;stroke-width:1.6}
+.heart{display:flex}.heart.on,.song .heart.on{color:#fff}.heart.on .ic{fill:currentColor}
+.row.on .tx b,.song.on .mark{color:var(--accent)}
+.song.on .mark .ic{display:none}.song.on .mark .ic+.ic{display:block;width:1.5rem;height:1.5rem}
+.paused .song.on .mark .ic{display:block}.paused .song.on .mark .ic+.ic{display:none}
+
+.cards{display:flex;overflow-x:auto;margin:0 -1.4rem;padding:0 1.4rem .2rem}.cards>*+*{margin-left:1rem}
+.card{border-radius:.95rem;padding:.8rem;text-align:left;width:13rem;flex:none;min-width:0;box-shadow:none}.card .art{width:100%;height:11.3rem;border-radius:.6rem}.card .circle{border-radius:50%}
+.card b,.card>span:last-child{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 .2rem}.card b{font-size:1.25rem;font-weight:500;line-height:1.6rem;margin-top:.9rem}.card>span:last-child{font-size:max(1.15rem,11px);line-height:1.5rem;color:var(--dim)}
+@media (orientation:landscape) and (min-width:640px){.song>.tx{flex:1 1 0}}
