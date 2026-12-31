@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Windward flight sim</title>
+<meta name="claude:search" content="A 3D flight simulator game set over a group of islands. Pick a trainer, a stunt plane or a jet, then fly free, take flying lessons, race through rings or practise landings from a working cockpit. Plays with a PS4 DualShock 4 or other gamepad, keyboard or touch. Similar to mobile airplane simulators and arcade-friendly sims.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-input="keys">
+<canvas id="view" tabindex="-1"></canvas>
+
+<section id="load"><div><h1>Windward</h1><p>Building the islands</p><div class="bar"><i id="loadbar"></i></div></div></section>
+
+<section id="menu" class="screen" hidden>
+  <div class="card">
+    <h1>Windward</h1>
+    <p id="mdesc"></p>
+    <div id="rows"></div>
+    <button class="go" id="fly" data-nav>Fly</button>
+    <button class="padline" id="padbtn" data-nav><span class="dot"></span><span id="padstat">Connect a PS4 controller</span></button>
+  </div>
+</section>
+
+<section id="pause" class="screen mid" hidden>
+  <div class="card">
+    <h2>Paused</h2>
+    <button data-nav data-act="resume">Resume</button>
+    <button data-nav data-act="restart">Restart flight</button>
+    <button data-nav data-act="controls">Controller and controls</button>
+    <button data-nav data-act="invert">Invert pitch: <b id="invv">Off</b></button>
+    <button data-nav data-act="assist">Handling: <b id="asv">Assisted</b></button>
+    <button data-nav data-act="sound">Sound: <b id="sndv">On</b></button>
+    <button data-nav data-act="menu">Main menu</button>
+  </div>
+</section>
+
+<section id="result" class="screen mid" hidden>
+  <div class="card">
+    <h2 id="rtitle"></h2><p id="rtext"></p><div id="rstats"></div>
+    <button class="go" data-nav data-act="restart">Fly again</button>
+    <button data-nav data-act="menu">Main menu</button>
+  </div>
+</section>
+
+<section id="padscreen" class="screen mid" hidden>
+  <div class="card wide">
+    <h2>PS4 controller</h2>
+    <p id="padlong"></p>
+    <svg id="ds4" viewBox="0 0 760 400" role="img" aria-label="DualShock 4 with each control labelled">
+      <path class="body" d="M238 92 C205 82 172 84 155 108 C124 152 98 268 108 322 C115 356 152 358 176 326 C196 298 206 276 240 270 L520 270 C554 276 564 298 584 326 C608 358 645 356 652 322 C662 268 636 152 605 108 C588 84 555 82 522 92 Z"/>
+      <g id="dsb"></g><g id="dst"></g>
+    </svg>
+    <details open><summary>Pairing it with an iPad, phone or computer</summary>
+      <ol><li>Hold <b>Share</b> and the <b>PS</b> button together until the light bar flashes quickly.</li><li>Open Bluetooth settings and tap <b>DUALSHOCK 4 Wireless Controller</b>. On a computer a USB cable also works.</li><li>Come back here, tap the page once, then press any button. The buttons above light up as you press them.</li></ol>
+      <p>If it is still paired to your PS4, turn the console off first or it will grab the controller back.</p></details>
+    <details><summary>Keyboard</summary><p><b>Arrows</b> or <b>WASD</b> fly · <b>Shift</b>/<b>Ctrl</b> power · <b>Q</b>/<b>E</b> rudder · <b>Space</b> brakes · <b>C</b> view · <b>F</b>/<b>V</b> flaps down/up · <b>G</b> gear · <b>P</b> autopilot · <b>X</b> smoke · <b>R</b> restart · <b>H</b> hide readouts · <b>Esc</b> pause</p></details>
+    <button class="go" data-nav data-act="back">Done</button>
+  </div>
+</section>
+
+<div id="hud" hidden>
+  <div id="strip"></div>
+  <div id="coach" hidden></div>
+  <div id="toast" role="status"></div>
+  <div id="mark"><i></i><span></span></div>
+  <canvas id="mini" width="320" height="320"></canvas>
+  <div id="warn"></div>
+</div>
+<div id="touch" hidden>
+  <div id="tstick"><i></i></div>
+  <div id="tthr"><i></i><span>Power</span></div>
+  <div id="tbtn"><button data-b="triangle">View</button><button data-b="down">Flaps +</button><button data-b="up">Flaps −</button><button data-b="circle" id="tgear">Gear</button><button data-b="cross">Brake</button><button data-b="square">Autopilot</button><button data-b="options">Pause</button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="physics.js"></script>
+<script src="world.js"></script>
+<script src="models.js"></script>
+<script src="input.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
