@@ -4,7 +4,7 @@
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="Glass Player"
+        android:label="Lilt"
         android:theme="@style/Glass">
         <activity
             android:name=".MainActivity"

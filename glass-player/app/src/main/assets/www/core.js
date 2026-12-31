@@ -98,7 +98,16 @@ window.goBack = () => {
 };
 /** The logo row and breadcrumb above every page. A page can set nodes.crumb = { label, click } for the second part. */
 const TITLES = { search: 'Search', library: 'Your library', create: 'Create', liked: 'Liked songs' };
-const brand = () => el('.brand', null, icon('logo'), el('b', null, 'Glass'));
+const brand = () => el('.brand', null, logo());
+/** The Lilt name drawn as sound bars. The app icon is its first three letters. */
+function logo() {
+  const s = icon('logo');
+  s.setAttribute('viewBox', '0 0 31 24');
+  s.setAttribute('class', 'wordmark');
+  s.setAttribute('role', 'img');
+  s.setAttribute('aria-label', 'Lilt');
+  return s;
+}
 function topRow() {
   const me = el('button.round.me', { 'aria-label': 'Settings', onclick: () => settings() }, icon('user'));
   if (auth.signedIn()) read('/me', null, 60).then(d => {

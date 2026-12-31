@@ -1,4 +1,6 @@
-# Glass Player
+# Lilt
+
+(The folder, package name and login callback keep the working name "glass player", so updates install over older copies.)
 
 A personal Android player for Spotify Premium. Browsing and controls use the Spotify Web API; the Spotify app on the phone plays the sound.
 

@@ -19,9 +19,9 @@ const listItem = p => lineItem(art(p.images, 30), p.name, total(p) == null ? 'Pl
 Object.assign(PAGES, {
   async login() {
     store.del('searches'); // the next person to log in should not see them
-    return [el('.login', null, el('span.logo', null, icon('logo')), el('h1', null, 'Glass'), el('p', null, 'Your Spotify music, in glass.'),
+    return [el('.login', null, el('h1.logo', null, logo()), el('p', null, 'Your Spotify music, in glass.'),
       el('button.solid', { onclick: () => auth.begin().catch(fail) }, 'Log in with Spotify'),
-      el('small', null, 'Needs Spotify Premium. Glass is not made by Spotify.'))];
+      el('small', null, 'Needs Spotify Premium. Lilt is not made by Spotify.'))];
   },
 
   async search() {
