@@ -128,6 +128,36 @@ function layoutProblems(checkSize) {
       }
       if (problems.length) throw Error(problems.length + ' layout problems\n' + [...new Set(problems)].join('\n')); return a;
     },
+    async glow() {
+      const a = await app(phone, true), bg = () => a.p.evaluate(() => document.documentElement.style.getPropertyValue('--bg'));
+      await a.p.waitForSelector('.row'); assert.equal(await bg(), '', 'nothing playing keeps the normal background');
+      await a.p.locator('.row').first().click(); await a.p.waitForFunction(() => document.body.classList.contains('tinted'));
+      const one = await bg(); assert(one.startsWith('url(blob:'));
+      await a.p.evaluate(() => drawPlayer()); assert.equal(await bg(), one, 'the same song is not drawn again');
+      await a.p.locator('.row').nth(1).click(); await a.p.waitForFunction(o => document.documentElement.style.getPropertyValue('--bg') !== o, one);
+      const images = await a.p.evaluate(() => { document.querySelector('#now').classList.add('open'); return [['#bg'], ['#nav', '::before'], ['#cap', '::before'], ['#cap', '::after'], ['#mini', '::before'], ['#now']].map(([s, x]) => { const c = getComputedStyle(document.querySelector(s), x); return c.transitionProperty.includes('background-image') && c.transitionDuration.includes('0.9s'); }); });
+      assert(images.every(Boolean), 'every layer fades together ' + images);
+      const same = await a.p.evaluate(async () => { const w = glow.url; const c = await glow.make(w), d = await glow.make(w); return c === d; }); assert(same, 'pictures are reused');
+      // White text must stay readable on the brightest spot, for covers of every hue as well as plain white, black and grey.
+      const worst = await a.p.evaluate(async () => {
+        const out = [], lin = c => { c /= 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; };
+        for (const fill of [...Array(12)].map((_, i) => `hsl(${i * 30},95%,55%)`).concat('#fff', '#000', '#777')) {
+          const k = document.createElement('canvas'); k.width = k.height = 48; const x = k.getContext('2d'); x.fillStyle = fill; x.fillRect(0, 0, 48, 48);
+          const i = await loadImage(URL.createObjectURL(await glow.paint(palette(k), 206, 458))), o = document.createElement('canvas'); o.width = 206; o.height = 458; const y = o.getContext('2d'); y.drawImage(i, 0, 0);
+          const d = y.getImageData(0, 0, 206, 458).data; let top = 0; for (let n = 0; n < d.length; n += 4) top = Math.max(top, .2126 * lin(d[n]) + .7152 * lin(d[n + 1]) + .0722 * lin(d[n + 2]));
+          out.push([fill, 1.05 / (top + .05)]);
+        }
+        return out.sort((p, q) => p[1] - q[1])[0];
+      });
+      console.log('     lowest contrast', worst[0], worst[1].toFixed(1)); assert(worst[1] >= 7, 'contrast ' + worst);
+      a.s.json = '{"home":["recent"],"glow":"off"}'; await a.p.evaluate(async () => { themeChecked = 0; await loadTheme(); }); assert.equal(await bg(), '', 'the live theme can turn it off');
+      return a;
+    },
+    async glowFallback() {
+      const a = await app(phone, true); await a.p.route('**/i.scdn.co/**', r => r.abort());
+      await a.p.waitForSelector('.row'); await a.p.locator('.row').first().click(); await a.p.waitForSelector('#mini:not([hidden])'); await a.p.waitForTimeout(400);
+      assert.equal(await a.p.evaluate(() => document.body.className.includes('tinted')), false); a.s.errors = a.s.errors.filter(e => !/ERR_FAILED/.test(e)); return a;
+    },
     async refreshAndTheme() {
       const a = await app(phone, true);
       await a.p.waitForSelector('.row'); a.s.expired = true;

@@ -36,7 +36,7 @@ button:active{opacity:.6}button:focus-visible,input:focus-visible{outline:2px so
 .top-row .me{margin-left:1.2rem;background:rgba(255,200,255,.17)}.top-row .round .ic{width:1.95rem;height:1.95rem}
 .top-row .round::after{content:"";position:absolute;top:-.6rem;right:-.6rem;bottom:-.6rem;left:-.6rem}
 .crumbs{display:inline-flex;align-items:center;vertical-align:top;height:4.15rem;max-width:calc(100% - .6rem);margin:1.7rem 0 1.55rem .6rem;padding:0 .1rem;border:1px solid rgba(255,255,255,.07);border-radius:2.1rem;font-size:1.28rem;letter-spacing:-.035em;line-height:1;white-space:nowrap}
-.crumbs .home{display:flex;align-items:center;flex:none;height:3.65rem;padding:0 1.45rem 0 1.4rem;border-radius:1.85rem;border:1px solid rgba(255,255,255,.07);background:linear-gradient(180deg,rgba(160,90,200,.3),rgba(150,85,185,.36))}.crumbs .home span{margin-left:1.1rem}
+.crumbs .home{display:flex;align-items:center;flex:none;height:3.65rem;padding:0 1.45rem 0 1.4rem;border-radius:1.85rem;border:1px solid rgba(255,255,255,.07);background:linear-gradient(180deg,rgba(160,90,200,.3),rgba(150,85,185,.36))}.tinted .crumbs .home{background:var(--tint);transition:background-color .9s}.crumbs .home span{margin-left:1.1rem}
 .crumbs .ic{width:1.9rem;height:1.9rem;stroke-width:1.8}.crumbs>.ic{margin-left:.8rem}
 .crumbs .at{min-width:0;height:100%;line-height:3.95rem;padding:0 1.8rem 0 1.35rem;overflow:hidden;text-overflow:ellipsis;opacity:.8}
 #nav{position:fixed;left:0;right:0;bottom:0;height:calc(6.85rem + var(--b));padding-bottom:var(--b);overflow:hidden;display:flex;border-top:1px solid rgba(255,255,255,.16)}
@@ -45,3 +45,6 @@ button:active{opacity:.6}button:focus-visible,input:focus-visible{outline:2px so
 #nav .ic{width:2.4rem;height:2.4rem}#nav span{margin-top:.55rem}#nav .on{color:var(--text)}
 /* Side-scrolling rows reach both screen edges; the page's right margin is a little smaller than its left one. */
 @media (orientation:portrait),(max-width:639px){#view .cards,#view .faces{margin-right:-1.3rem}}
+/* Every layer that repeats the background fades together when the song changes. */
+#bg,#nav::before,#cap::before,#cap::after,#mini::before{transition:background-image .9s}
+@media (prefers-reduced-motion:reduce){#bg,#nav::before,#cap::before,#cap::after,#mini::before{transition:none}}

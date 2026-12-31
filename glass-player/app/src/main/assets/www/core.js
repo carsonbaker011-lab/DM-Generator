@@ -60,6 +60,8 @@ let layout = DEFAULT_LAYOUT, themeChecked = 0;
 function applyTheme(t) {
   $('#theme').textContent = t.css;
   const home = (t.layout && Array.isArray(t.layout.home) ? t.layout.home : []).filter(s => s in SECTIONS);
+  const plain = !!(t.layout && t.layout.glow === 'off');
+  if (glow.on === plain) { glow.on = !plain; if (state) glow.follow(covers(state.item)); }
   layout = home.length ? { home } : DEFAULT_LAYOUT;
 }
 async function loadTheme() {

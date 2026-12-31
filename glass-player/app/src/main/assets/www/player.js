@@ -82,6 +82,7 @@ function drawPlayer() {
   mini.hidden = !state;
   document.body.classList.toggle('playing', !!state);
   document.body.classList.toggle('paused', !!state && !state.is_playing);
+  glow.follow(state && covers(state.item));
   if (!state) { now.classList.remove('open'); drawSides(); paintPlaying(); return; }
   const t = state.item, by = names(t) || (t.show && t.show.name) || '';
   if (seeking && t.uri === lastTrack) return; // redrawing now would pull the seek bar out from under the finger

@@ -16,3 +16,5 @@ A personal Android player for Spotify Premium. Browsing and controls use the Spo
 
 Build: put `spotifyClientId=...` in `local.properties` (register `glassplayer://callback` as the redirect URI), then `./gradlew assembleRelease`.
 Test: `node test/ui.test.js` (needs Playwright). Picture of one screen: `node test/shot.js out.png home` (add `915 412` for sideways).
+
+`glow.js` lights the background from the current song's cover (WebGL, one picture per song, kept for the last five). Without a readable cover the normal background stays. `"glow": "off"` in `theme/theme.json` turns it off for installed copies.

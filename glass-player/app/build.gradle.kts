@@ -11,8 +11,8 @@ android {
         applicationId = "com.glass.player"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "2.1"
+        versionCode = 4
+        versionName = "2.2"
         buildConfigField("String", "CLIENT_ID", "\"${local.getProperty("spotifyClientId", "")}\"")
     }
     buildFeatures { buildConfig = true }
