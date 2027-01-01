@@ -57,3 +57,9 @@ One per week, folder `long/<slug>/`. One continuous story with new scenes, not S
 - "Never Reach the Door" (63K views, 64 days, about 60 s long): average view 0:51, 67.4% stayed, 32.6% swiped.
 - "Two Pizzas" (1.6K views, 6 hours, 50 s long): average view 0:41, 74.4% stayed, 25.6% swiped. At 18 hours: 78.4% stayed, and 6.2K views by the next night.
 - Most of the other Shorts stop at 1.3-1.6K views. Both hits (Door, Heap) are everyday things that stop making sense, so lean that way, but this is a small sample. Open on the strange part with something already moving.
+- Jan 1, 2027, three Shorts of 48-50 s compared. Views are from the night of Dec 31, watch stats from about a day after posting:
+  - Two Pizzas: 79.1% stayed, average 0:41 (82% of the video), 6.2K views. Opens on the outcome: "This guy starved to death between two pizzas."
+  - Potato: 64.8% stayed, average 0:42 (86%), 1.3K views. Opens on setup: "You have a hundred pounds of potatoes." Those who stayed watched as well as on pizza, so the opening is the weak part.
+  - Crocodile: 56.0% stayed, average 0:35 (73%), 1.4K views. Opens as a story, then a logic puzzle in quotes. Weak opening and weak middle.
+- **So, as a working rule (three videos, not proof):** the first sentence states the strange result, the first frame shows it without sound, and both use an object everyone knows. No "you have", no scene setting, no word puzzles. Aim for 75%+ stayed.
+- **Animate next, in this order:** spaghetti, ghost-jam, slow-line, full-glass, paper-moon, new-road, rope-earth, coin-rotation. Leave word-logic ones (raven, surprise-quiz, barber, toxin) for last. Rewrite a weak first line and record it again only while the ElevenLabs plan is active.
