@@ -34,7 +34,7 @@ YouTube does not monetise channels whose videos feel interchangeable. Change the
 - **Posting straight to YouTube (preferred once `python3 kit/youtube.py check` works):** render, write title and description to `meta.json`, then `kit/youtube.py upload FILE META --at TIME`. It checks the channel and refuses repeats. Never print the `YT_*` codes. Do not also queue the same video in Buffer.
 - **Posting with Metricool (what works, since Dec 30, 2026):** brand id 9428532. Host the file with Buffer `upload_asset` (max 100 MB; PUT the bytes), then `createScheduledPost` with `media` = `https://buffer-media-uploads.s3.amazonaws.com/6b3308e2b51509394187b1fa/<asset id>`, autoPublish true, `youtubeData` type `short` or `video`, category EDUCATION, madeForKids false. `videoThumbnailUrl` takes a JPG the same way (long video). The owner said never to ask before posting.
   - Free plan: 20 scheduled posts a month, so budget 1 long video a week plus about 15 Shorts.
-  - Metricool's YouTube upload quota is shared by all its users and resets at midnight Pacific (2 AM Edmonton). An 11:14 PM post failed with "Quota exceeded"; 2:20 AM and 8:00 AM worked. Post at 8:00 AM Edmonton or earlier unless a later slot has proved itself.
+  - Metricool's YouTube upload quota is shared by all its users and resets at midnight Pacific (2 AM Edmonton). An 11:14 PM post failed with "Quota exceeded"; 2:20 AM, 8:00 AM and 12:30 PM (Dec 31) worked. Use 8:00 AM first and 12:30 PM as the second slot; nothing later has proved itself.
   - Always confirm on the channel's public page. Move a failed post with `updateScheduledPost`; never repost one that is live.
 - **Buffer's free plan cannot auto-publish to YouTube** since Dec 29, 2026 (phone reminders only, and only if the owner asks). Use it for file hosting.
 - **Posting with Buffer (backup):** `upload_asset` (file), PUT the bytes, then `create_post` on the Stuff Explained channel: automatic, addToQueue, type short, category 27, public, madeForKids false. The free plan holds 10 posts.
@@ -55,5 +55,5 @@ One per week, folder `long/<slug>/`. One continuous story with new scenes, not S
 
 ## Benchmarks from YouTube Studio (owner's screenshots, Dec 30, 2026)
 - "Never Reach the Door" (63K views, 64 days, about 60 s long): average view 0:51, 67.4% stayed, 32.6% swiped.
-- "Two Pizzas" (1.6K views, 6 hours, 50 s long): average view 0:41, 74.4% stayed, 25.6% swiped.
+- "Two Pizzas" (1.6K views, 6 hours, 50 s long): average view 0:41, 74.4% stayed, 25.6% swiped. At 18 hours: 78.4% stayed, and 6.2K views by the next night.
 - Most of the other Shorts stop at 1.3-1.6K views. Both hits (Door, Heap) are everyday things that stop making sense, so lean that way, but this is a small sample. Open on the strange part with something already moving.
