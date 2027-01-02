@@ -1,0 +1,17 @@
+Game three. Two rooms.
+They put you in a tiny room with a red button and a blue button. In the next room, there's another player. You can't hear him.
+"If you both press blue," says the host, "you each get a thousand dollars. If you both press red, you each get a hundred. But if one of you presses red, and the other one presses blue, red gets two thousand, and blue gets nothing."
+So you think about him. If he presses blue, you make more by pressing red. If he presses red, you still make more by pressing red. So no matter what he does, red is the smart move.
+You press red. And you hear a click next door. He's smart, too. You both get a hundred bucks.
+Two smart people just walked away from a thousand dollars each. Two idiots would have been rich!
+It's called the prisoner's dilemma. And it's why two stores on the same street keep cutting prices until nobody makes any money.
+But here's the good news. In nineteen eighty, a scientist named Robert Axelrod ran a tournament. He asked experts to send in computer programs, and they played this game against each other, over and over. Some of them were sneaky. Some of them were really complicated.
+The winner was one of the shortest ones. It started out nice. Then it just copied whatever you did last. You're nice, it's nice. You're mean, it's mean, once. And then it forgives you.
+"So be nice first," you say. "Cute," says the host. "Too bad you only get one round."
+Game four. The stack.
+There are two of you at a table, and one pile of cash. On your turn, you can take the pile, and the game is over. Or you can pass it over, and the pile doubles.
+Ten turns. If you both just keep passing, you get rich.
+But on the very last turn, the other guy is going to grab it. Obviously. So you should grab it one turn earlier. But he knows that. So he'll grab it before you do. And you know that.
+You work it all the way back to the beginning. And the perfectly logical move is to take the pile right now. On turn one. When it's two dollars.
+So you take it. Two dollars!
+The host shows you a video of two little kids playing. They passed it nine times.
